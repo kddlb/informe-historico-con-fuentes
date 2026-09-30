@@ -6,20 +6,14 @@ Skill de Claude Code para investigar y escribir informes históricos con fuentes
 
 ```sh
 git clone git@github.com:kddlb/informe-historico-con-fuentes.git ~/.claude/skills/informe-historico-con-fuentes
-bash ~/.claude/skills/informe-historico-con-fuentes/scripts/instalar.sh
 ```
 
-El script instala con Homebrew lo que falte y agrega los MCP en el scope de usuario. Es idempotente: se puede correr de nuevo sin romper nada. Después:
-
-1. Reinicia Claude Code y corre `/mcp` para autenticar **firecrawl** y **ytmcp** (OAuth).
-2. Activa el conector **Claude Docs** en claude.ai → Configuración → Conectores.
-
-La tabla de requisitos está en `SKILL.md`, sección "Requisitos".
+En Windows, la carpeta es `%USERPROFILE%\.claude\skills\informe-historico-con-fuentes`. Después instala las dependencias según `INSTALACION.md`: los MCP (firecrawl, ytmcp), el plugin exa, el conector Claude Docs y las herramientas de línea de comandos para Debian/Ubuntu, Fedora, Arch, Windows o macOS.
 
 ## Contenido
 
 - `SKILL.md`: el flujo, las reglas de evidencia y los requisitos.
 - `references/`: herramientas por tipo de fuente, la plantilla del encargo a subagentes y las notas para editar en Claude Docs.
-- `scripts/instalar.sh`: instalación de dependencias y MCP.
+- `INSTALACION.md`: qué instalar en cada sistema.
 
 Se usó por primera vez en el informe sobre la red RIDA y Magic TV (septiembre de 2026).

@@ -11,16 +11,9 @@ El usuario típico conoce bien el tema, lee el doc mientras se escribe y va a ap
 
 ## Requisitos (revisar al empezar)
 
-| Qué | Para qué | Cómo se instala |
-| --- | --- | --- |
-| MCP **firecrawl** (`https://mcp.firecrawl.dev/v2/mcp-oauth`) | Buscar y leer páginas y PDF; herramienta principal | `scripts/instalar.sh`, luego `/mcp` para OAuth |
-| MCP **ytmcp** (`https://ytmcp.losnoco.net/mcp`) | Transcripciones, comentarios y contact sheets de YouTube | `scripts/instalar.sh`, luego `/mcp` para OAuth |
-| Plugin **exa** (`exa@claude-plugins-official`) | Búsqueda de respaldo | `scripts/instalar.sh` |
-| Conector **Claude Docs** de claude.ai | El doc del informe | claude.ai → Configuración → Conectores (no se instala por CLI) |
-| `pdftotext`, `pdftoppm`, `pdfimages` (poppler), `tesseract` + idioma `spa`, `yt-dlp`, `jq`, `gh` | PDF, OCR, subtítulos de respaldo | `scripts/instalar.sh --solo-cli` (Homebrew) |
-| `tsanalyze` (TSDuck), opcional | Analizar capturas de TV digital | `scripts/instalar.sh --solo-cli` |
+El skill usa dos MCP (**firecrawl**, la herramienta principal para páginas y PDF, y **ytmcp**, para YouTube), el plugin **exa** como búsqueda de respaldo, el conector **Claude Docs** de claude.ai y estas herramientas de línea de comandos: `pdftotext`, `pdftoppm` y `pdfimages` (poppler), `tesseract` con el idioma `spa`, `yt-dlp` y `jq`. `tsanalyze` (TSDuck) es opcional. Qué instalar en cada sistema (Debian/Ubuntu, Fedora, Arch, Windows, macOS) está en `INSTALACION.md`.
 
-Al empezar, comprueba con ToolSearch que existan `mcp__firecrawl__*`, `mcp__ytmcp__*` y el conector de Claude Docs, y con `command -v` las herramientas de línea de comandos. Si falta algo, ofrécele al usuario correr `bash <dir del skill>/scripts/instalar.sh` (pide permiso: instala con Homebrew y agrega MCP a su configuración). Los MCP nuevos solo aparecen tras reiniciar Claude Code y autenticarse con `/mcp`, así que avísale y sigue con lo que haya. Si un MCP se desconecta a mitad del trabajo (por ejemplo, ytmcp pide volver a iniciar sesión), usa el respaldo: `yt-dlp --write-auto-subs` para YouTube, WebFetch o Exa para páginas.
+Al empezar, comprueba con ToolSearch que existan `mcp__firecrawl__*`, `mcp__ytmcp__*` y el conector de Claude Docs, y con `command -v` (o `where` en Windows) las herramientas. Si falta algo, dile al usuario qué falta y muéstrale los comandos de `INSTALACION.md` para su sistema; no instales paquetes por tu cuenta. Los MCP nuevos solo aparecen tras reiniciar Claude Code y autenticarse con `/mcp`, así que sigue con lo que haya. Si un MCP se desconecta a mitad del trabajo (por ejemplo, ytmcp pide volver a iniciar sesión), usa el respaldo: `yt-dlp --write-auto-subs` para YouTube, WebFetch o Exa para páginas. Sin el idioma `spa`, el OCR confunde acentos y ñ: revisa las cifras mirando la imagen de la página.
 
 ## Flujo
 
