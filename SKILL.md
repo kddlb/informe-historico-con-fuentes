@@ -1,130 +1,154 @@
 ---
 name: informe-historico-con-fuentes
-description: Investiga y escribe un informe histórico completo y con fuentes a partir de la web (historia de una empresa, un canal, una radio, una concesión, una institución, un lugar, un proyecto o una persona), con subagentes por época, fuentes primarias verificadas, archivo local de fuentes y un doc en Claude Docs que se llena sección por sección. Úsalo siempre que el usuario pida "la historia completa de…", "un informe con fuentes sobre…", "investiga todo sobre…", "cómo llegó X a Y", una cronología documentada, o quiera reconstruir qué pasó con algo a lo largo de años o décadas, aunque no diga "informe" ni "skill". También aplica cuando el usuario ya tiene un informe así en curso y pide agregar secciones, verificar un dato o seguir investigando un hilo.
+description: Researches and writes a complete, sourced historical report from the web (the history of a company, a TV channel, a radio station, a broadcast concession, an institution, a place, a project or a person), with one subagent per era, verified primary sources, a local source archive and a Claude Docs doc filled section by section. Use it whenever the user asks for "the full history of…", "a sourced report on…", "dig up everything about…", "how did X end up as Y", a documented timeline, or wants to reconstruct what happened to something over years or decades — in any language, e.g. "la historia completa de…", "un informe con fuentes sobre…", "investiga todo sobre…", "cómo llegó X a Y" — even if they don't say "report" or "skill". Also applies when the user already has such a report in progress and asks to add sections, verify a fact or keep pulling a thread.
 ---
 
-# Informe histórico con fuentes
+# Sourced historical report
 
-Este skill sistematiza un método probado: plan corto, doc visible desde el minuto uno, investigación en paralelo por época, verificación contra fuentes primarias y redacción detallada sección por sección, con el usuario aportando datos y correcciones sobre la marcha.
+This skill captures a proven method: a doc visible from minute one, a short plan, parallel research by era, verification against primary sources, and dense section-by-section writing, with the user contributing facts and corrections along the way.
 
-El usuario típico conoce bien el tema, lee el doc mientras se escribe y va a aportar pistas propias ("la UTE iba a tener el canal 11", "lo leyó el Rumpy", "busca RIDA"). Trátalo como coinvestigador: sus pistas son hipótesis valiosas que se verifican y se integran con fuente, no órdenes que se copian ni rumores que se descartan.
+The typical user knows the subject well, reads the doc while it's being written, and will bring leads of their own ("the UTE was going to get channel 11", "the Rumpy read it on air", "look up RIDA"). Treat them as a co-researcher: their leads are valuable hypotheses to verify and integrate with a source — not orders to copy, nor rumors to dismiss.
 
-## Requisitos (revisar al empezar)
+## Language
 
-El skill usa dos MCP (**firecrawl**, la herramienta principal para páginas y PDF, y **ytmcp**, para YouTube), el plugin **exa** como búsqueda de respaldo, el conector **Claude Docs** de claude.ai y estas herramientas de línea de comandos: `pdftotext`, `pdftoppm` y `pdfimages` (poppler), `tesseract` con el idioma `spa`, `yt-dlp` y `jq`. `tsanalyze` (TSDuck) es opcional. Qué instalar en cada sistema (Debian/Ubuntu, Fedora, Arch, Windows, macOS) está en `INSTALACION.md`.
+These instructions are in English, but the report is not. Work in the language of the prompt that summoned the skill: the doc (title, headings, body), the chat updates and questions (including the tone question), the comment you leave at the end, and the briefs you write for subagents (so their deliveries come back in that language too). If the user later switches language or asks for the report in another one, follow them.
 
-Al empezar, comprueba con ToolSearch que existan `mcp__firecrawl__*`, `mcp__ytmcp__*` y el conector de Claude Docs, y con `command -v` (o `where` en Windows) las herramientas. Si falta algo, dile al usuario qué falta y muéstrale los comandos de `INSTALACION.md` para su sistema; no instales paquetes por tu cuenta. Los MCP nuevos solo aparecen tras reiniciar Claude Code y autenticarse con `/mcp`, así que sigue con lo que haya. Si un MCP se desconecta a mitad del trabajo (por ejemplo, ytmcp pide volver a iniciar sesión), usa el respaldo: `yt-dlp --write-auto-subs` para YouTube, WebFetch o Exa para páginas. Sin el idioma `spa`, el OCR confunde acentos y ñ: revisa las cifras mirando la imagen de la página.
+Quotes from sources stay in their original language, because the exact wording is the evidence. When the report's language differs from the quote's, give the original and a translation right after it ("…", in English: "…"). Proper names, outlet names, institution names and legal titles stay as they are, explained in the report's language the first time they appear.
 
-## Flujo
+## Requirements (check right after creating the doc)
 
-### 0. Tono (lo primero que se pregunta)
+The skill needs four connections: **Firecrawl** (the main tool for searching and reading pages and PDFs), a **YouTube** server (`youtube_get_video`, `youtube_get_transcript`, `youtube_get_comments`), **Exa** as backup search, and the **Claude Docs** connector. It also uses these command-line tools: `pdftotext`, `pdftoppm` and `pdfimages` (poppler), `tesseract` with the `spa` language pack (or whichever language the sources are in), `yt-dlp` and `jq`. `tsanalyze` (TSDuck) is optional. What to install is in `INSTALL.md`.
 
-Antes de crear el doc o investigar, pregunta con AskUserQuestion qué tan serio quiere el informe, porque el tono decide el título, el resumen y la voz de todas las secciones. Si en la misma llamada hay otras dudas de alcance, van juntas. La pregunta deja claro que **menos serio no significa menos riguroso**: cambia la voz, no la evidencia. Por ejemplo:
+### Prefer the account connectors
 
-> ¿Qué tono quieres para el informe? En cualquiera de los tres, cada dato lleva su fuente y las reglas de evidencia son las mismas; lo que cambia es cómo se cuenta.
+Each service can exist in two forms: as a connector on the user's claude.ai account (running in Anthropic's cloud) or as an MCP server installed locally with `claude mcp add`. Always use the account connector when it exists. It's available on every surface where the user opens Claude (Claude Code, claude.ai, desktop), doesn't depend on their machine being on or on a local `/mcp` login, and it's the variant the user maintains. The local install is the fallback.
 
-- **Serio:** registro de informe, sobrio, sin comentario editorial. Es el valor por defecto.
-- **Ameno:** crónica narrativa, con ironía ocasional donde los hechos la regalan.
-- **Desenfadado:** crónica con humor y comentario mordaz del narrador, sin perder un solo dato ni una sola cita.
+Full tool names vary with where the session runs and how the connection was added: Firecrawl may appear as `mcp__Firecrawl__firecrawl_scrape` or `mcp__firecrawl__firecrawl_scrape`, and YouTube as `mcp__YouTube_unofficial__…` or `mcp__ytmcp__…`. So don't load tools with `select:` and a guessed prefix — if the prefix is wrong, nothing loads and the work silently degrades to WebSearch. Instead:
 
-No preguntes si el usuario ya fijó el tono en su pedido ("cuéntamelo en buena onda", "formal, es para la universidad"), ni cuando retoma un informe en curso: en ese caso, mantén el tono que ya tiene el doc. Si no hay nadie para responder, usa **serio** y dilo en la primera línea de tu trabajo. Las reglas de cada tono están en la sección "Tono" de la redacción (paso 5).
+1. Search ToolSearch by tool name: `firecrawl_search firecrawl_scrape`, `youtube_get_transcript youtube_get_comments`, `web_search_exa web_fetch_exa`.
+2. If a service shows up twice, pick the one that is **not** the local install. The local installs from `INSTALL.md` are named `firecrawl` and `ytmcp`, lowercase; local Exa is the `exa` plugin (skills `exa:search`, `exa:exa-agent`), which ranks below the Exa connector.
+3. Note the full names you picked and pass them in each subagent's brief, so they load exactly those with `select:` without searching again or picking the local variant.
 
-### 1. Alcance y plan (breve)
+Check the command-line tools with `command -v` (or `where` on Windows).
 
-- Define el objeto exacto. Muchas veces no es la marca sino lo que la sostiene: "la concesión que empezó como canal 2 y terminó caducada" es más preciso que "Telecanal", y cambia qué épocas y fuentes importan.
-- Haz dos o tres búsquedas rápidas para anclar hitos y fechas antes de proponer el plan. Si el usuario pidió plan (`/plan` o similar), escríbelo y pide aprobación. Si no, arranca.
-- Divide la historia en 3 o 4 épocas con temas y fuentes sugeridas por época. Los cortes naturales son los cambios de dueño, de nombre o de marco legal.
-- Anota en el plan las premisas que vas a verificar, porque suelen caer. Por ejemplo, "vendida en 1998" resultó ser una venta fallida.
+### If something is missing
 
-### 2. Doc primero
+Tell the user what's missing. If it's a connector, it's most likely not enabled under claude.ai → Settings → Connectors; tell them which one. If the session is Claude Code and only the local variant exists, a newly added local server only appears after restarting and authenticating with `/mcp`. For command-line tools, show them the commands from `INSTALL.md` for their system, and don't install packages on their machine yourself. Meanwhile, carry on with what's available.
 
-Con el tono ya elegido, y si hay conector de Claude Docs, crea el doc antes de investigar: título (que ya suene al tono elegido), byline y un bloque `pending` por sección. Ábrelo con la acción `open` del Artifact tool. Estructura base (adáptala al tema):
+If a connection drops mid-work (say, YouTube asks to sign in again), first try the other variant of the same service, if there is one. Then use the fallback: `yt-dlp --write-auto-subs` for YouTube, Exa or WebFetch for pages. Without the right OCR language pack, accents and special letters (ñ, á) get mangled: check figures against the page image.
 
-1. Resumen (el lead: la respuesta en 3 a 5 frases)
-2. Línea de tiempo (un diagrama dibujado, no una tabla)
-3. Antecedentes (qué había antes del objeto)
-4. Una sección por época
-5. Secciones temáticas que surjan (por ejemplo, "cómo llegó al norte")
-6. Situación actual (qué pasa ahora)
-7. Fuentes, agrupadas por tipo, con fecha de acceso
+## Workflow
 
-Las secciones nuevas que pida el usuario se insertan como `pending` en su lugar cronológico y se llenan después. Lee `references/claude-docs.md` antes de editar: tiene los tropiezos del conector que ya costaron ediciones rotas.
+### 1. Doc first
 
-### 3. Investigación en paralelo
+If the Claude Docs connector is available, the first call of the job creates the doc, before any search or plan (if the connector's tools are deferred, loading them is the only thing that comes before). The user wants to watch it fill from minute one, and the connector expects the skeleton before anything else. Use a neutral provisional title (it gets retitled once the tone is set in step 2), the byline, and one `pending` block per section of this base structure:
 
-Lanza un subagente `general-purpose` por época en un solo mensaje. Usa la plantilla de `references/brief-subagente.md`. Cada agente:
+1. Summary (the lead: the answer in 3 to 5 sentences)
+2. Timeline (a drawn diagram, not a table)
+3. Background (what existed before the subject)
+4. One section per era (no cuts yet: a single "Eras" `pending` is enough)
+5. Current situation (what's happening now)
+6. Sources, grouped by type, with access date
 
-- guarda cada fuente leída en `research/fuentes/<tema>/<slug>.md` (en el directorio de trabajo), con URL y fecha de acceso arriba;
-- guarda su entrega en `research/<tema>.md`, con cronología, narrativa con citas, hallazgos jugosos y dudas abiertas;
-- usa las herramientas y trucos de `references/fuentes-y-herramientas.md`.
+Open it with the Artifact tool's `open` action. Then check the requirements, and read `references/claude-docs.md` before editing: it lists the connector pitfalls that have already cost broken edits.
 
-Mientras corren, no dupliques su trabajo. Si el usuario agrega un tema nuevo, lanza otro agente dedicado a ese tema y dile que otro agente cubre el resto.
+### 2. Tone (the first question)
 
-### 4. Hallazgos jugosos
+Right after the skeleton is up, ask with AskUserQuestion how serious the report should be, because the tone decides the title, the summary and the voice of every section. If there are other scope questions, they go in the same call. The question makes clear that **less serious doesn't mean less rigorous**: it changes the voice, not the evidence. For example (asked in the report's language):
 
-Cuando llegue cada entrega, cuéntale al usuario en dos a cinco viñetas lo sorprendente y sigue trabajando sin esperar respuesta. Si una premisa del plan cayó, dilo explícitamente. Las correcciones de este tipo son parte del valor del informe.
+> What tone do you want for the report? In all three, every fact carries its source and the evidence rules are the same; what changes is how it's told.
 
-### 5. Redacción
+- **Serious:** report register, sober, no editorial commentary. This is the default.
+- **Lively:** narrative chronicle, with occasional irony where the facts hand it over.
+- **Irreverent:** a chronicle with humor and biting commentary from the narrator, without losing a single fact or a single quote.
 
-Lee la entrega completa del archivo, no solo el resumen que devuelve el agente, y escribe una sección por llamada.
+Don't ask if the user already set the tone in their request ("tell it with some fun", "formal, it's for university"), or when they're resuming a report in progress: in that case, keep the tone the doc already has. If no one is there to answer, use **Serious** and say so in the first line of your work. Once the tone is set, retitle the doc so the title sounds like it. The rules for each tone are in "Tone" under Writing (step 6).
 
-- **Denso y narrativo.** El usuario quiere secciones ricas: nombres, fechas, cifras, citas textuales y contexto, organizados con subtítulos de nivel 3. Si comprimes una entrega de 14 párrafos en 4, el resultado queda "escuálido". Traslada casi todo lo verificado.
-- **Tablas solo para comparar:** cifras que no coinciden entre fuentes, parámetros técnicos, datos por ciudad, cargos y fallos. Nada de listas de viñetas para contar una historia.
-- **Explica a quien no es del país ni del rubro.** La primera vez que aparece una persona, un apodo, una sigla o una institución, aclara quién o qué es en una frase ("el Rumpy, apodo de Roberto Artiagoitia, locutor de…").
-- **Una sola vez cada cosa.** Cada hecho vive en la sección que le corresponde por cronología. Donde se necesite en otra parte, basta una remisión ("ver la sección de Telecanal"). Antes de escribir una sección, revisa si ya contaste lo mismo (dueños, rumores, compras) en otra.
-- **Cita en línea**, con `[medio, fecha](url)` en la primera mención y "(medio, fecha)" en las siguientes dentro de la misma sección.
-- **Da el porqué de la sección en su primera frase.** En tono serio, evita frases decorativas y editoriales que no estén en las fuentes. En los otros tonos, el comentario se permite según las reglas de abajo.
-- La línea de tiempo se dibuja al final como widget, con las fechas sacadas de las filas y un título que diga el hallazgo. Mírala con un screenshot antes de darla por buena.
+### 3. Scope and plan (brief)
 
-#### Tono
+- Pin down the exact subject. Often it's not the brand but what holds it up: "the concession that started as channel 2 and ended up revoked" is more precise than "Telecanal", and it changes which eras and sources matter.
+- Run two or three quick searches to anchor milestones and dates. If the user asked for a plan (`/plan` or similar), write it and ask for approval. If not, go.
+- Split the history into 3 or 4 eras, with topics and suggested sources per era. The natural cuts are changes of owner, name or legal framework.
+- List in the plan the premises you'll verify, because they tend to collapse. In a past report, "sold in 1998" turned out to be a failed sale.
+- Fit the doc skeleton to the plan: replace the "Eras" `pending` with one per era, fix the title, and add thematic sections you can already see coming (e.g., "how it reached the north").
 
-El tono elegido en el paso 0 gobierna la voz del narrador. Nunca gobierna los hechos. Un informe desenfadado tiene que resistir la misma revisión que uno serio: si alguien tacha todos los chistes, lo que queda debe ser el informe completo, con cada dato y cada cita en su lugar.
+New sections the user asks for later are inserted as `pending` in their chronological place and filled afterwards.
 
-- **El humor sale de los hechos, no se les agrega.** La comedia está en la yuxtaposición (dos fechas que se contradicen, una promesa y su incumplimiento documentado), en la elección de palabras, en los subtítulos y en las ironías que las fuentes ya traen. No hay datos, citas, cifras, motivos ni escenas inventadas para que el chiste funcione.
-- **Dato y comentario se distinguen a simple vista.** El lector tiene que saber qué dice la fuente y qué opina el narrador. El comentario va en la voz del narrador, junto al dato citado que lo sostiene, y nunca se le atribuye a una fuente.
-- **Las cifras no se redondean por efecto.** Si son 870 mil, no es "casi un millón". Las fechas, los montos y los conteos van exactos en todos los tonos.
-- **Las inferencias se siguen marcando,** aunque sea con gracia ("nadie lo firmó, pero los desistimientos llegaron todos la misma semana").
-- **El humor apunta hacia arriba.** Se ríe de instituciones, empresas, reguladores, decisiones y absurdos burocráticos, no de trabajadores despedidos, víctimas ni personas privadas. Con personas reales, la burla se dirige a lo que hicieron en público y está documentado, nunca a su físico ni a su vida privada.
-- **El chiste no reemplaza al dato.** La regla de densidad sigue valiendo: una frase ingeniosa que sustituye tres párrafos de hechos es una pérdida, no un estilo.
-- **Partes que no cambian de tono:** las tablas, las citas textuales, la sección de fuentes y el comentario de cierre en el doc van sobrios en todos los tonos. El resumen puede abrir con gancho, pero en sus 3 a 5 frases tiene que estar la respuesta completa.
-- **Sin emoji en el doc,** salvo que el usuario los pida.
+### 4. Parallel research
 
-Por ejemplo, el mismo hecho en los tres tonos:
+Launch one `general-purpose` subagent per era, in a single message. Use the template in `references/subagent-brief.md`, with the full tool names you picked under Requirements, written in the report's language. Each agent:
 
-- **Serio:** "La Subtel declaró caducada la concesión el 14 de marzo de 2019, tras constatar que la señal llevaba más de un año sin emitir ([Diario Oficial, 2019](url))."
-- **Ameno:** "La Subtel tardó en darse cuenta, pero se dio cuenta: el 14 de marzo de 2019 declaró caducada una concesión cuya señal llevaba más de un año sin emitir ([Diario Oficial, 2019](url))."
-- **Desenfadado:** "Más de un año transmitiendo nada, con método y constancia, hasta que el 14 de marzo de 2019 la Subtel se percató y declaró caducada la concesión ([Diario Oficial, 2019](url)). Lo de la constancia es nuestro; lo del año sin emitir lo dice el decreto."
+- saves every source it reads to `research/sources/<topic>/<slug>.md` (in the working directory), with URL and access date at the top;
+- saves its delivery to `research/<topic>.md`, with a chronology, a narrative with citations, juicy findings and open questions;
+- uses the tools and tricks in `references/sources-and-tools.md`.
 
-(El ejemplo ilustra el registro; los datos son de muestra.)
+While they run, don't duplicate their work. If the user adds a new topic, launch another agent dedicated to it and tell the user another agent is covering the rest.
 
-### 6. Verificar lo que aporta el usuario
+### 5. Juicy findings
 
-Cuando el usuario aporte un dato, un enlace o una corrección:
+As each delivery arrives, tell the user what's surprising in two to five bullets, and keep working without waiting for an answer. If a premise from the plan collapsed, say so explicitly. Corrections like that are part of the report's value.
 
-1. Búscalo y lee la fuente, sea la que él dio u otra primaria. Un video se revisa con `ytmcp` (transcripción y comentarios); un foro, leyendo las páginas relevantes; una página de diario, en el archivo del medio o en Wayback.
-2. Intégralo con su fuente y con su grado de certeza. Si solo lo respaldan comentarios o un foro, escribe "según varios comentarios del video…" o "según usuarios del foro…".
-3. Si la fuente matiza lo que dijo, díselo en una línea. Ejemplo: "la UTE iba a contratar a todo el personal desalojado, no solo a quienes renunciaran".
-4. Cuando algo se cite de segunda mano (un foro que reproduce una nota), busca el original y reemplaza la cita.
+### 6. Writing
 
-### 7. Cierre
+Read the full delivery from the file, not just the summary the agent returns, and write one section per call.
 
-- Sección de fuentes agrupada por tipo: documentos oficiales y regulatorios, otros organismos, prensa por medio, y referencias secundarias y audiovisuales. Agrega ahí cada fuente nueva que entre durante la revisión.
-- Deja un solo comentario en el doc con la duda más importante que el usuario debe resolver (por ejemplo, qué hacer con los datos que solo vienen de Wikipedia).
-- Termina con una línea: el enlace al doc y qué puede hacer el usuario ahora.
+- **Dense and narrative.** The user wants rich sections: names, dates, figures, verbatim quotes and context, organized under level-3 subheadings. If you squeeze a 14-paragraph delivery into 4, the result comes out "scrawny". Carry over almost everything that's verified.
+- **Tables only to compare:** figures that disagree across sources, technical parameters, per-city data, charges and rulings. No bullet lists to tell a story.
+- **Explain for someone outside the country and the industry.** The first time a person, nickname, acronym or institution appears, say who or what it is in one sentence ("the Rumpy, nickname of Roberto Artiagoitia, a host on…").
+- **Each thing once.** Every fact lives in the section it belongs to chronologically. Elsewhere, a cross-reference is enough ("see the Telecanal section"). Before writing a section, check whether you've already told the same thing (owners, rumors, acquisitions) elsewhere.
+- **Inline citations**, with `[outlet, date](url)` on first mention and "(outlet, date)" for later ones within the same section.
+- **Give the section's reason for being in its first sentence.** In the Serious tone, avoid decorative and editorial phrasing that isn't in the sources. In the other tones, commentary is allowed under the rules below.
+- The timeline is drawn at the end as a widget, with dates taken from the rows and a title that states the finding. Look at it with a screenshot before calling it done.
 
-## Reglas de evidencia
+#### Tone
 
-Estas reglas existen porque un informe histórico vale lo que valen sus fuentes, y porque el usuario lo va a compartir. Valen igual en los tres tonos: el tono elegido no relaja ninguna.
+The tone chosen in step 2 governs the narrator's voice. It never governs the facts. An Irreverent report has to survive the same review as a Serious one: if someone crosses out every joke, what's left must be the complete report, with every fact and every quote in place.
 
-- **Jerarquía:** documento primario (actas, resoluciones, fallos, estados financieros, leyes) > prensa de la época > prensa posterior > Wikipedia o wikis de fans > foros y comentarios. Cita el nivel más alto que tengas. Si algo solo está en Wikipedia, dilo en el texto ("según Wikipedia").
-- **Nada sin leer.** Un fragmento de buscador no es una fuente. Abre la página y cita lo que dice.
-- **No infieras en silencio.** Si conectas dos hechos (desistimientos coordinados, un "acuerdo político"), marca la conexión como inferencia. Tampoco completes datos de memoria (años de estreno, nacionalidades, nombres completos) sin una fuente leída. En esta sesión, la memoria confundió al Rumpy con otra persona.
-- **Las contradicciones se muestran.** Si las fuentes difieren en montos, fechas o conteos, pon una tabla o una frase con cada versión y su fuente, y di cuál parece más sólida y por qué.
-- **Las cifras de prensa sensacionalista se contrastan con el documento.** "Seis señales inactivas" resultó ser "seis señales secundarias sin contenido", con la principal al aire.
-- **Suaviza la redacción cuando la evidencia es indirecta.** "Lo que describen los usuarios del foro indica que…; ninguna fuente oficial lo confirma."
+- **Humor comes out of the facts; it isn't added to them.** The comedy lives in juxtaposition (two dates that contradict each other, a promise and its documented breach), in word choice, in subheadings, and in the ironies the sources already carry. No facts, quotes, figures, motives or scenes are invented to make a joke land.
+- **Fact and commentary are distinguishable at a glance.** The reader must know what the source says and what the narrator thinks. Commentary goes in the narrator's voice, next to the cited fact that supports it, and is never attributed to a source.
+- **Figures aren't rounded for effect.** If it's 870,000, it isn't "almost a million". Dates, amounts and counts stay exact in every tone.
+- **Inferences are still flagged,** even if with wit ("nobody signed it, but the withdrawals all arrived the same week").
+- **Humor punches up.** It laughs at institutions, companies, regulators, decisions and bureaucratic absurdities, not at laid-off workers, victims or private individuals. With real people, mockery targets what they did in public and is documented, never their looks or private lives.
+- **The joke doesn't replace the fact.** The density rule still holds: a clever sentence that stands in for three paragraphs of facts is a loss, not a style.
+- **Parts that don't change tone:** tables, verbatim quotes, the sources section and the closing comment in the doc stay sober in every tone. The summary can open with a hook, but its 3 to 5 sentences must contain the whole answer.
+- **No emoji in the doc,** unless the user asks for them.
 
-## Archivos de referencia
+For example, the same fact in the three tones:
 
-- `references/fuentes-y-herramientas.md`: qué herramienta usar para cada tipo de fuente (Firecrawl, PDFs escaneados, Wayback, páginas de diario en imagen, YouTube, foros) y los trucos que funcionaron.
-- `references/brief-subagente.md`: plantilla del encargo para cada subagente de época.
-- `references/claude-docs.md`: cómo crear, llenar y corregir el doc sin romper enlaces, listas ni ediciones del usuario.
+- **Serious:** "Subtel declared the concession revoked on 14 March 2019, after confirming the signal had not broadcast for more than a year ([Diario Oficial, 2019](url))."
+- **Lively:** "Subtel took its time, but it got there: on 14 March 2019 it revoked a concession whose signal had not broadcast for more than a year ([Diario Oficial, 2019](url))."
+- **Irreverent:** "More than a year of broadcasting nothing, methodically and with dedication, until on 14 March 2019 Subtel noticed and revoked the concession ([Diario Oficial, 2019](url)). The dedication part is ours; the year off the air is in the decree."
+
+(The example illustrates register; the data are placeholders. In a real report, write it in the report's language.)
+
+### 7. Verify what the user brings
+
+When the user contributes a fact, a link or a correction:
+
+1. Find and read the source, whether theirs or another primary one. A video is checked through the YouTube server (transcript and comments); a forum, by reading the relevant pages; a newspaper page, in the outlet's archive or on the Wayback Machine.
+2. Integrate it with its source and its degree of certainty. If only comments or a forum back it, write "according to several comments on the video…" or "according to forum users…".
+3. If the source nuances what they said, tell them in one line. Example: "the UTE was going to hire all the evicted staff, not only those who resigned".
+4. When something is cited secondhand (a forum reproducing an article), find the original and replace the citation.
+
+### 8. Wrap-up
+
+- Sources section grouped by type: official and regulatory documents, other bodies, press by outlet, and secondary and audiovisual references. Add every new source that comes in during review.
+- Leave a single comment in the doc with the most important open question the user needs to settle (e.g., what to do with data that only comes from Wikipedia).
+- End with one line: the link to the doc and what the user can do now.
+
+## Evidence rules
+
+These rules exist because a historical report is only worth as much as its sources, and because the user is going to share it. They apply equally in all three tones: the chosen tone relaxes none of them.
+
+- **Hierarchy:** primary document (minutes, resolutions, rulings, financial statements, laws) > press from the time > later press > Wikipedia or fan wikis > forums and comments. Cite the highest level you have. If something is only on Wikipedia, say so in the text ("according to Wikipedia").
+- **Nothing unread.** A search-engine snippet is not a source. Open the page and cite what it says.
+- **No silent inference.** If you connect two facts (coordinated withdrawals, a "political deal"), flag the connection as inference. And don't fill in data from memory (release years, nationalities, full names) without a source you've read: in a past report, filling in from memory led to confusing the Rumpy with someone else.
+- **Show contradictions.** If sources differ on amounts, dates or counts, give a table or a sentence with each version and its source, and say which looks more solid and why.
+- **Check tabloid figures against the document.** In a past report, "six inactive signals" turned out to be "six secondary signals with no content", with the main one on air.
+- **Soften the wording when evidence is indirect.** "What forum users describe suggests that…; no official source confirms it."
+
+## Reference files
+
+- `references/sources-and-tools.md`: which tool to use for each kind of source (Firecrawl, scanned PDFs, Wayback, newspaper pages served as images, YouTube, forums) and the tricks that worked.
+- `references/subagent-brief.md`: template for each era subagent's brief.
+- `references/claude-docs.md`: how to create, fill and fix the doc without breaking links, lists or the user's edits.

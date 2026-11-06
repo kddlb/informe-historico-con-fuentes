@@ -1,24 +1,24 @@
-# Trabajar el informe en Claude Docs
+# Working the report in Claude Docs
 
-Lee también la guía del conector (`guide` con `topic.index`, `topic.editing` y `topic.diagram`). Esto resume lo que en la práctica evitó errores.
+Also read the connector's guide (`guide` with `topic.index`, `topic.editing` and `topic.diagram`). This file summarizes what actually prevented errors in practice.
 
-## Crear y llenar
+## Create and fill
 
-- Crea el doc con un `batch` que tenga el título, el byline `<?claude block asof?> · <?claude block me?>` y un bloque `pending` por sección, con un `intent` que diga qué viene. Ábrelo con `Artifact` `open` en la llamada siguiente.
-- Llena una sección por `update`: un `replace` del bloque `pending` (por id) con `## Título` y el cuerpo, `"as":"markdown"`.
-- Para una sección nueva, primero inserta un bloque `pending` (`insert` `side: "after"` del bloque anterior) y después llénalo.
-- La línea de tiempo es un widget `claude.Visualize` con las fechas en `sources.rows`, siguiendo el ejemplo del timeline de `topic.diagram`. Después mírala con `read` `payload.kind: "screenshot"`, y corrige el título con el brazo `text` por id. Otros cambios de código se hacen con `draft-edit` más `publish`.
+- Create the doc with a `batch` containing the title, the byline `<?claude block asof?> · <?claude block me?>`, and one `pending` block per section with an `intent` saying what's coming. Open it with `Artifact` `open` in the next call. Title, headings and intents go in the report's language.
+- Fill one section per `update`: a `replace` of the `pending` block (by id) with `## Heading` and the body, `"as":"markdown"`.
+- For a new section, first insert a `pending` block (`insert` `side: "after"` the previous block), then fill it.
+- The timeline is a `claude.Visualize` widget with the dates in `sources.rows`, following the timeline example in `topic.diagram`. Then look at it with `read` `payload.kind: "screenshot"`, and fix the title with the `text` arm by id. Other code changes go through `draft-edit` plus `publish`.
 
-## Corregir sin romper
+## Fix without breaking
 
-- **El usuario edita al mismo tiempo.** Si el `rev` salta más de lo que tú escribiste, lee `view` `sinceRev` antes de reemplazar bloques enteros. Los guardas (`ifHash` más `ifRev`) protegen su texto: si fallan, relee y rehace el cambio sobre lo que hay.
-- **`"as":"text"` no crea enlaces.** Si metes `[texto](url)` con `as: text`, queda literal. Para agregar o cambiar enlaces, reemplaza el bloque entero con `as: markdown`, reescribiéndolo completo desde una lectura `view` `parentId` y conservando todos los enlaces existentes.
-- **Reescribir secciones "escuálidas":** inserta la versión nueva antes del primer bloque de la sección y borra los bloques viejos en la misma llamada (`delete` con ids y `ifRev` del ack que los creó).
-- **Ítems en la lista de fuentes:** insertar markdown `- ...` después de un `listItem` puede crear una sublista anidada. Inserta después del último `listItem` de la lista y, si quedó anidado, usa `move` con los ids de los ítems nuevos `side: "after"` del ítem hermano.
-- **Frases de reemplazo:** con `find` más `as: text`, la frase que queda tiene que calzar con lo que viene después. Revisa el ack o haz una búsqueda (`kind: "search"`) si reemplazaste media oración.
-- **Mover texto duplicado:** borra el bloque repetido, deja una remisión y cambia el subtítulo si ya no calza con lo que queda.
+- **The user edits at the same time.** If `rev` jumps by more than what you wrote, read `view` `sinceRev` before replacing whole blocks. The guards (`ifHash` plus `ifRev`) protect their text: if they fail, re-read and redo the change on what's there.
+- **`"as":"text"` doesn't create links.** If you put `[text](url)` in with `as: text`, it stays literal. To add or change links, replace the whole block with `as: markdown`, rewriting it in full from a `view` `parentId` read and keeping every existing link.
+- **Rewriting "scrawny" sections:** insert the new version before the section's first block and delete the old blocks in the same call (`delete` with ids and the `ifRev` from the ack that created them).
+- **Items in the sources list:** inserting markdown `- ...` after a `listItem` can create a nested sublist. Insert after the list's last `listItem` and, if it ended up nested, `move` the new items' ids `side: "after"` the sibling item.
+- **Replacement phrases:** with `find` plus `as: text`, the resulting phrase has to fit what follows it. Check the ack or run a search (`kind: "search"`) if you replaced half a sentence.
+- **Moving duplicated text:** delete the repeated block, leave a cross-reference, and change the subheading if it no longer fits what's left.
 
-## Comentarios
+## Comments
 
-- Deja un solo comentario propio al cerrar, anclado en la duda principal.
-- Los comentarios dirigidos a Claude (con @claude o "Send to Claude") despiertan la sesión si el artifact está vigilado y armado (compruébalo con `ArtifactComments` `watch` sin url). Los demás no llegan. Si el usuario prefiere pedir las ediciones por chat, respétalo.
+- Leave a single comment of your own at the end, anchored on the main open question, in the report's language.
+- Comments addressed to Claude (with @claude or "Send to Claude") wake the session if the artifact is watched and armed (check with `ArtifactComments` `watch` without a url). Others don't arrive. If the user prefers to request edits in chat, respect that.
