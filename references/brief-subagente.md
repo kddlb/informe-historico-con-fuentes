@@ -28,11 +28,12 @@ Reglas:
 - Prefiere fuentes primarias o prensa de la época por sobre Wikipedia, y marca lo que solo venga de Wikipedia.
 - Marca las contradicciones entre fuentes; no las resuelvas en silencio.
 - Marca tus inferencias como inferencias.
+- Escribe la narrativa en registro neutro, sea cual sea el tono del informe: el tono lo pone la redacción final, no la investigación.
 
 Entrega (en el archivo y en tu respuesta final):
 (a) cronología: fecha | hecho | URL(s);
 (b) narrativa detallada (10–18 párrafos) con citas [URL] inline;
-(c) hallazgos jugosos: datos sorprendentes o poco conocidos;
+(c) hallazgos jugosos: datos sorprendentes o poco conocidos; [si el tono no es serio, agrega:] incluye también ironías, contradicciones y anécdotas documentadas (una promesa y su incumplimiento, dos versiones oficiales que no cuadran), cada una con su URL y contada tal como está en la fuente, sin adornos;
 (d) dudas y contradicciones abiertas, y fuentes que no pudiste leer.
 Si alguna premisa del encargo no se sostiene, dilo al principio.
 ```
