@@ -13,14 +13,23 @@ Topics:
 Another agent covers [other eras or topics]; don't research them.
 
 Tools: load exactly these with ToolSearch "select:[full names, comma-separated]". They are the account connectors, chosen over the local installs; don't look for other variants.
-- [full name of firecrawl_search] to discover sources.
-- [full name of firecrawl_scrape] to READ every source you cite (parsers ["pdf"] for PDFs).
-  Both require `objective`; always use: "[the report's goal in one sentence]".
+- Three search engines, used side by side (see "Searching" below):
+  - [full name of firecrawl_search] (sources ["web"], domainTools false): precise searches with quoted names, site: or includeDomains on an agency's domain, categories ["pdf"] for minutes and resolutions, sources ["news"] for press.
+  - [full name of web_search_exa]: semantic searches; describe the page you wish existed (a retrospective, a forum thread with former staff, a fan wiki) instead of typing keywords.
+  - WebSearch (built in): short plain queries for broad anchoring and mainstream or current press.
+- [full name of firecrawl_scrape] to READ every source you cite (parsers ["pdf"] for PDFs). Fallback for reading: [full name of web_fetch_exa] with maxCharacters raised well above its 3,000 default, then WebFetch (it summarizes, so double-check any quote it gives you).
+  firecrawl_search, firecrawl_scrape and web_search_exa all require `objective`; always use: "[the report's goal in one sentence]".
 - [full names of youtube_get_transcript and youtube_get_comments], if the era has video.
 - For PDFs or articles on Wayback: curl the id_ variant, then pdftotext, or tesseract if scanned.
-- Fallback: [full names of web_search_exa and web_fetch_exa], then WebSearch/WebFetch.
-If a tool on the list fails twice in a row, switch to the fallback and note it in your open questions.
+If a tool fails twice in a row, stop using it (a search engine's share goes to the other two) and note it in your open questions.
 Suggested sources: [agencies, newspapers, archives, specialized wikis].
+
+Searching: spread your searches across the three engines; each has its own index, and the sources this report needs hide in different ones.
+- Open with [Firecrawl | Exa | WebSearch, rotating by era], then route by strength: Firecrawl for documents and precise names, Exa for testimonies and long-tail pages, WebSearch for press and quick anchors.
+- Keep the load roughly even: if one engine has run more than half your searches so far, send the next ones to the other two.
+- Search every premise in this brief, and every disputed date or figure, on at least two engines before calling it confirmed or false.
+- When a search comes back thin, rephrase it in the next engine's idiom (operators for Firecrawl, a page description for Exa, a few plain words for WebSearch); don't paste the same string.
+- A search result, Exa highlights included, is a lead: open and read the page before citing it.
 
 Save everything under [cwd]/research/:
 - every source read in research/sources/[topic]/<slug>.md, with URL and access date at the top;
@@ -38,7 +47,8 @@ Delivery (in the file and in your final reply):
 (a) chronology: date | event | URL(s);
 (b) detailed narrative (10–18 paragraphs) with inline [URL] citations;
 (c) juicy findings: surprising or little-known facts; [if the tone isn't Serious, add:] also documented ironies, contradictions and anecdotes (a promise and its documented breach, two official versions that don't add up) and the liveliest verbatim quotes, each with its URL and told exactly as the source tells it, without embellishment;
-(d) open questions and contradictions, and sources you couldn't read.
+(d) open questions and contradictions, and sources you couldn't read;
+(e) search tally: how many searches each engine ran, which engine first surfaced each key source, and any engine that kept coming back empty or failed.
 If any premise in this brief doesn't hold, say so at the top.
 ```
 

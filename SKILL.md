@@ -17,13 +17,13 @@ Quotes from sources stay in their original language, because the exact wording i
 
 ## Requirements (check right after creating the doc)
 
-The skill needs four connections: **Firecrawl** (the main tool for searching and reading pages and PDFs), a **YouTube** server (`youtube_get_video`, `youtube_get_transcript`, `youtube_get_comments`), **Exa** as backup search, and the **Claude Docs** connector. It also uses these command-line tools: `pdftotext`, `pdftoppm` and `pdfimages` (poppler), `tesseract` with the `spa` language pack (or whichever language the sources are in), `yt-dlp` and `jq`. `tsanalyze` (TSDuck) is optional. What to install is in `INSTALL.md`.
+The skill searches the web with three engines used side by side (see "Search mix" below): the built-in **WebSearch**, **Firecrawl** (`firecrawl_search`, and `firecrawl_scrape`, the main tool for reading pages and PDFs) and **Exa** (`web_search_exa`, `web_fetch_exa`). It also needs a **YouTube** server (`youtube_get_video`, `youtube_get_transcript`, `youtube_get_comments`) and the **Claude Docs** connector. On the command line it uses `pdftotext`, `pdftoppm` and `pdfimages` (poppler), `tesseract` with the `spa` language pack (or whichever language the sources are in), `yt-dlp` and `jq`. `tsanalyze` (TSDuck) is optional. What to install is in `INSTALL.md`.
 
 ### Prefer the account connectors
 
 Each service can exist in two forms: as a connector on the user's claude.ai account (running in Anthropic's cloud) or as an MCP server installed locally with `claude mcp add`. Always use the account connector when it exists. It's available on every surface where the user opens Claude (Claude Code, claude.ai, desktop), doesn't depend on their machine being on or on a local `/mcp` login, and it's the variant the user maintains. The local install is the fallback.
 
-Full tool names vary with where the session runs and how the connection was added: Firecrawl may appear as `mcp__Firecrawl__firecrawl_scrape` or `mcp__firecrawl__firecrawl_scrape`, and YouTube as `mcp__YouTube_unofficial__…` or `mcp__ytmcp__…`. So don't load tools with `select:` and a guessed prefix — if the prefix is wrong, nothing loads and the work silently degrades to WebSearch. Instead:
+Full tool names vary with where the session runs and how the connection was added: Firecrawl may appear as `mcp__Firecrawl__firecrawl_scrape` or `mcp__firecrawl__firecrawl_scrape`, and YouTube as `mcp__YouTube_unofficial__…` or `mcp__ytmcp__…`. So don't load tools with `select:` and a guessed prefix — if the prefix is wrong, nothing loads and the work silently collapses onto WebSearch alone, which defeats the search mix. Instead:
 
 1. Search ToolSearch by tool name: `firecrawl_search firecrawl_scrape`, `youtube_get_transcript youtube_get_comments`, `web_search_exa web_fetch_exa`.
 2. If a service shows up twice, pick the one that is **not** the local install. The local installs from `INSTALL.md` are named `firecrawl` and `ytmcp`, lowercase; local Exa is the `exa` plugin (skills `exa:search`, `exa:exa-agent`), which ranks below the Exa connector.
@@ -35,7 +35,22 @@ Check the command-line tools with `command -v` (or `where` on Windows).
 
 Tell the user what's missing. If it's a connector, it's most likely not enabled under claude.ai → Settings → Connectors; tell them which one. If the session is Claude Code and only the local variant exists, a newly added local server only appears after restarting and authenticating with `/mcp`. For command-line tools, show them the commands from `INSTALL.md` for their system, and don't install packages on their machine yourself. Meanwhile, carry on with what's available.
 
-If a connection drops mid-work (say, YouTube asks to sign in again), first try the other variant of the same service, if there is one. Then use the fallback: `yt-dlp --write-auto-subs` for YouTube, Exa or WebFetch for pages. Without the right OCR language pack, accents and special letters (ñ, á) get mangled: check figures against the page image.
+If one of the three search engines is missing, spread the searches across the two that remain and say so in your first update; with only one left, the report still gets made, but tell the user its coverage is narrower.
+
+If a connection drops mid-work (say, YouTube asks to sign in again), first try the other variant of the same service, if there is one. Then use the fallback: `yt-dlp --write-auto-subs` for YouTube; `web_fetch_exa`, then WebFetch, for reading pages. A search engine that fails twice in a row leaves the rotation for the rest of the job, and its share goes to the other two. Without the right OCR language pack, accents and special letters (ñ, á) get mangled: check figures against the page image.
+
+## Search mix
+
+Searches are spread across WebSearch, Firecrawl and Exa instead of funnelling through one engine. The reason is coverage, not politeness to the APIs: each engine has its own index and ranking, and historical reports live in the long tail (a regional paper's dead article, a 2006 forum thread, a regulator's PDF) where one engine's blind spot is another's first result. Spreading also keeps any one service's rate limits and credits from becoming the bottleneck when several subagents run at once.
+
+Four rules, applied by you and by every subagent:
+
+1. **Route by strength.** Each kind of question has an engine that's best at it: Firecrawl for precise, operator-driven searches (quoted names, `site:`, `includeDomains` on an agency's domain, `categories: ["pdf"]` for minutes and resolutions); Exa for semantic searches that describe the page you wish existed (a retrospective, a fan page, a forum thread where former staff tell what happened); WebSearch for broad anchoring, mainstream press and the current situation. The routing table is in `references/sources-and-tools.md`.
+2. **Rotate.** Beyond routing, keep the load roughly even: if one engine has run more than half of your searches so far, send the next ones to the other two, even for questions where it would be the obvious pick.
+3. **Triangulate what matters.** Every premise from the plan, every disputed date or figure, and every fact the user brings gets searched on at least two engines before you call it confirmed or dead. A premise that only one index supports is exactly the kind that collapses.
+4. **Rephrase in each engine's idiom; don't repeat the string.** When a search comes back thin, carry the question to the next engine in the form it understands: keywords and operators for Firecrawl, a description of the ideal page for Exa, a short plain query for WebSearch.
+
+Two things don't change. A result from any engine, including Exa's clean highlights, is a lead, not a source: the page still gets opened and read (see "Nothing unread" under the evidence rules). And reading stays with `firecrawl_scrape` first, because it handles PDFs and huge pages best; the mix is about discovery.
 
 ## Workflow
 
@@ -67,7 +82,7 @@ Don't ask if the user already set the tone in their request ("tell it with some 
 ### 3. Scope and plan (brief)
 
 - Pin down the exact subject. Often it's not the brand but what holds it up: "the concession that started as channel 2 and ended up revoked" is more precise than "Telecanal", and it changes which eras and sources matter.
-- Run two or three quick searches to anchor milestones and dates. If the user asked for a plan (`/plan` or similar), write it and ask for approval. If not, go.
+- Run three quick searches to anchor milestones and dates, one per engine, so the plan doesn't inherit a single index's picture of the subject. If the user asked for a plan (`/plan` or similar), write it and ask for approval. If not, go.
 - Split the history into 3 or 4 eras, with topics and suggested sources per era. The natural cuts are changes of owner, name or legal framework.
 - List in the plan the premises you'll verify, because they tend to collapse. In a past report, "sold in 1998" turned out to be a failed sale.
 - Fit the doc skeleton to the plan: replace the "Eras" `pending` with one per era, fix the title, and add thematic sections you can already see coming (e.g., "how it reached the north").
@@ -80,7 +95,10 @@ Launch one `general-purpose` subagent per era, in a single message. Use the temp
 
 - saves every source it reads to `research/sources/<topic>/<slug>.md` (in the working directory), with URL and access date at the top;
 - saves its delivery to `research/<topic>.md`, with a chronology, a narrative with citations, juicy findings and open questions;
-- uses the tools and tricks in `references/sources-and-tools.md`.
+- uses the tools and tricks in `references/sources-and-tools.md`, spreading its searches per "Search mix";
+- ends its delivery with a short search tally (searches per engine, and which engine surfaced each key source), so you can see the mix is working and notice an engine that keeps coming back empty.
+
+Give each agent a different engine for its opening searches (era 1 opens on Firecrawl, era 2 on Exa, era 3 on WebSearch, and round again), so agents launched together don't all hit the same service in the same minute.
 
 While they run, don't duplicate their work. If the user adds a new topic, launch another agent dedicated to it and tell the user another agent is covering the rest.
 
@@ -125,7 +143,7 @@ For example, the same fact in the three tones:
 
 When the user contributes a fact, a link or a correction:
 
-1. Find and read the source, whether theirs or another primary one. A video is checked through the YouTube server (transcript and comments); a forum, by reading the relevant pages; a newspaper page, in the outlet's archive or on the Wayback Machine.
+1. Find and read the source, whether theirs or another primary one, searching on at least two engines (rule 3 of "Search mix"). A video is checked through the YouTube server (transcript and comments); a forum, by reading the relevant pages; a newspaper page, in the outlet's archive or on the Wayback Machine.
 2. Integrate it with its source and its degree of certainty. If only comments or a forum back it, write "according to several comments on the video…" or "according to forum users…".
 3. If the source nuances what they said, tell them in one line. Example: "the UTE was going to hire all the evicted staff, not only those who resigned".
 4. When something is cited secondhand (a forum reproducing an article), find the original and replace the citation.
@@ -149,6 +167,6 @@ These rules exist because a historical report is only worth as much as its sourc
 
 ## Reference files
 
-- `references/sources-and-tools.md`: which tool to use for each kind of source (Firecrawl, scanned PDFs, Wayback, newspaper pages served as images, YouTube, forums) and the tricks that worked.
+- `references/sources-and-tools.md`: how to route searches across WebSearch, Firecrawl and Exa, which tool to use for each kind of source (scanned PDFs, Wayback, newspaper pages served as images, YouTube, forums) and the tricks that worked.
 - `references/subagent-brief.md`: template for each era subagent's brief.
 - `references/claude-docs.md`: how to create, fill and fix the doc without breaking links, lists or the user's edits.

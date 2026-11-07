@@ -2,14 +2,37 @@
 
 Tool names in this table are short names. The full name (with the server prefix) is resolved at the start, preferring the claude.ai account connector over the local install; see "Requirements" in `SKILL.md`.
 
-The connector versions of `firecrawl_search` and `firecrawl_scrape` require an `objective` parameter: one sentence with what the user is trying to achieve ("reconstruct the history of the channel 2 concession in Antofagasta"). Reuse the same sentence across every call in the report. `firecrawl_gov_search` only covers US government sources; for agencies in other countries, use `firecrawl_search` with `includeDomains` (e.g., `cntv.cl`).
+The connector versions of `firecrawl_search`, `firecrawl_scrape` and `web_search_exa` all require an `objective` parameter: one sentence with what the user is trying to achieve ("reconstruct the history of the channel 2 concession in Antofagasta"). Reuse the same sentence across every call in the report. For Exa, the objective can also say which pages should rank first and which to leave out. `firecrawl_gov_search` only covers US government sources; for agencies in other countries, use `firecrawl_search` with `includeDomains` (e.g., `cntv.cl`).
+
+## Discovering sources: the three engines
+
+The rules (route by strength, rotate, triangulate, rephrase) are under "Search mix" in `SKILL.md`. This is the practical side.
+
+| Engine | Best at | How to ask | Watch out |
+| --- | --- | --- | --- |
+| Firecrawl `firecrawl_search` (`sources: ["web"]`, `domainTools: false`) | Precision: exact names in quotes, an agency's domain via `includeDomains` or `site:`, minutes and resolutions with `categories: ["pdf"]`, recent events with `sources: ["news"]` | Keywords and operators: `"canal 2" concesión Antofagasta site:cntv.cl` | `domainTools: false` keeps Alexandria data-provider matches out of the results; they aren't sources. |
+| Exa `web_search_exa` | The long tail that keyword engines rank poorly: retrospectives, fan wikis, blogs, old forum threads, interviews with former staff | Describe the ideal page, not keywords: "a forum thread where former employees of the Antofagasta channel 2 station describe its last year on air" | Its highlights read like content but are excerpts: still open the page. `category:company` and `category:people` exist but rarely help for history. |
+| WebSearch (built-in) | Broad anchoring, mainstream and current press, the "current situation" section, a quick sanity check of a date | Short plain queries, 1 to 6 words, narrowing step by step | Snippets are thin; it returns links to open, not text to cite. If the tool has a `mode` parameter, use `standard` and keep `extended` for genuinely hard searches. |
+
+Which engine for which question:
+
+| Question | First engine | Second engine (triangulation or a thin first result) |
+| --- | --- | --- |
+| A resolution, decree, ruling or session minutes | Firecrawl (`includeDomains` on the agency, `categories: ["pdf"]`) | WebSearch with the agency name and the date |
+| Press coverage of a known event | WebSearch | Firecrawl with `sources: ["news"]` or the outlet's domain |
+| "What happened to X?" with no known milestone | Exa | WebSearch |
+| Testimonies, anecdotes, insider recollections | Exa | Firecrawl with quoted names and `site:` on known forums |
+| A premise from the plan or a fact the user brought | Whichever fits from the rows above | A different engine, always |
+| Current situation | WebSearch | Firecrawl `sources: ["news"]` |
+
+When the first engine comes up dry, don't paste the same string into the next one: translate it. Firecrawl `"canal 2" Antofagasta "fin de transmisiones"` becomes, for Exa, "a local news article about channel 2 in Antofagasta going off the air, with the date and the reasons", and for WebSearch, `canal 2 Antofagasta cierre`. (The subject is a placeholder; the shape of the translation is the point.)
 
 ## Tool by kind of source
 
 | Need | Tool | Notes |
 | --- | --- | --- |
-| Discover sources | `firecrawl_search` (`sources: ["web"]`, `domainTools: false`) | Add `sources: ["news"]` for recent events and `categories: ["pdf"]` for minutes and resolutions. Fallback: Exa connector (`web_search_exa`), then WebSearch. |
-| Read a page | `firecrawl_scrape` with `formats: ["markdown"]` | If the page is huge, use `formats: ["query"]` with `queryOptions.mode: "directQuote"` and a prompt asking for the exact quotes. |
+| Discover sources | One of the three engines above, by the routing table | Rotate so no engine runs more than half the searches. If an engine fails twice in a row, drop it and spread its share across the other two. |
+| Read a page | `firecrawl_scrape` with `formats: ["markdown"]` | If the page is huge, use `formats: ["query"]` with `queryOptions.mode: "directQuote"` and a prompt asking for the exact quotes. Fallback: `web_fetch_exa`, raising `maxCharacters` (the default 3,000 cuts most articles short), then WebFetch. WebFetch passes the page through a summarizing model, so check any quote it returns against another read before citing it verbatim. |
 | Official PDF (minutes, resolutions) | `firecrawl_scrape` with `parsers: ["pdf"]` | With `query` you can pull rows out of a technical table without reading the whole PDF. |
 | PDF archived on Wayback | `curl` the `id_` variant (`https://web.archive.org/web/<ts>id_/<url>`), then `pdftotext` | The Wayback viewer blocks the parser. If the PDF is scanned, run it through `tesseract` OCR and warn that accents may be off. |
 | Dead news article | Wayback: `https://archive.org/wayback/available?url=...`, then `curl` the `id_` variant and extract the text in Python | Worked for El Mercurio, La Tercera, Emol and Publimetro. |

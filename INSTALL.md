@@ -1,6 +1,6 @@
 # What to install
 
-The skill needs four connections (Firecrawl, YouTube, Exa and Claude Docs) and a few command-line tools. None of this installs itself: follow the section for your system.
+The skill needs four connections (Firecrawl, YouTube, Exa and Claude Docs) and a few command-line tools. Searches are spread across Firecrawl, Exa and Claude's built-in WebSearch; the last one needs nothing installed. None of this installs itself: follow the section for your system.
 
 ## 1. Connections (same on every system)
 
@@ -10,9 +10,9 @@ In claude.ai → Settings → Connectors, enable:
 
 | Connector | What for |
 | --- | --- |
-| Firecrawl | Searching and reading pages and PDFs. The main tool. |
+| Firecrawl | One of the three search engines, and the main tool for reading pages and PDFs. |
 | YouTube | Transcripts, comments and contact sheets. This is the ytmcp server, which isn't in the connector directory: add it as a custom connector with `https://ytmcp.losnoco.net/mcp`. |
-| Exa | Backup search. |
+| Exa | One of the three search engines (the semantic one), and a fallback for reading pages. |
 | Claude Docs | The doc the report is written in. |
 
 Connectors run in the cloud and follow your account: Claude Code, claude.ai and the desktop app all use them, without depending on your machine being on or on authenticating each install. The skill prefers them whenever they exist.
