@@ -5,7 +5,7 @@ description: Researches and writes a complete, sourced historical report from th
 
 # Sourced historical report
 
-This skill captures a proven method: a doc visible from minute one, a short plan, parallel research by era, verification against primary sources, and dense section-by-section writing, with the user contributing facts and corrections along the way.
+This skill captures a proven method: a doc visible from minute one, a short plan, parallel research by era, verification against primary sources, dense section-by-section writing, and a final sweep of the whole doc that heals the seams parallel research leaves, with the user contributing facts and corrections along the way.
 
 The typical user knows the subject well, reads the doc while it's being written, and will bring leads of their own ("the UTE was going to get channel 11", "the Rumpy read it on air", "look up RIDA"). Treat them as a co-researcher: their leads are valuable hypotheses to verify and integrate with a source — not orders to copy, nor rumors to dismiss.
 
@@ -148,10 +148,31 @@ When the user contributes a fact, a link or a correction:
 3. If the source nuances what they said, tell them in one line. Example: "the UTE was going to hire all the evicted staff, not only those who resigned".
 4. When something is cited secondhand (a forum reproducing an article), find the original and replace the citation.
 
-### 8. Wrap-up
+### 8. Final sweep
 
-- Sources section grouped by type: official and regulatory documents, other bodies, press by outlet, and secondary and audiovisual references. Add every new source that comes in during review.
-- Leave a single comment in the doc with the most important open question the user needs to settle (e.g., what to do with data that only comes from Wikipedia).
+Parallel research leaves seams. Each era agent worked from its own sources without seeing the others, and you wrote the sections one at a time, often out of order, while the user kept adding facts. So the finished doc tends to carry the same handful of defects: one date or figure told two ways in two sections, an event at the border of two eras narrated twice, a person or acronym introduced in a later section but used bare in an earlier one, a premise that collapsed mid-research still standing as fact in a section written before it collapsed, and a summary drafted before the evidence was in. Readers notice these instantly, and each one undermines trust in the rest of the report. So once every section is written and the user's contributions are in, sweep the whole doc before wrapping up.
+
+**Get a second pair of eyes.** Launch one `general-purpose` subagent that hasn't written anything, with the doc's link, the path to `research/` and the checklist below, in the report's language. It reads the whole doc top to bottom and returns a list of findings, each with the section, the exact passage and the fix it proposes; it doesn't edit the doc. You wrote the sections, so you read what you meant to write; a fresh reader sees what's actually there. While it runs, build your own fact ledger in `research/sweep.md`: every date, figure, name, title and ownership claim in the doc, with its section and its source, sorted by subject and then date. Conflicts that are invisible across ten sections line up in a sorted table.
+
+**What to look for:**
+
+- **Contradictions.** The same date, amount, count, name spelling, role or owner given differently in two places, including the summary, the timeline and the tables. Resolve each one against the saved sources in `research/sources/`, not against whichever section sounds more confident. If the sources themselves disagree, the evidence rules apply: show both versions with their sources in the section where the fact lives, say which looks more solid and why, and make every other mention agree with that. If settling it needs a source nobody has read, search for it on two engines, as in rule 3 of "Search mix".
+- **Repetitions.** The same event, owner change, rumor or anecdote told in more than one section, usually at an era boundary where two agents both covered it. Keep the fullest version in its chronological home, merge in any detail the other copy had that this one lacks, and replace the other copy with a cross-reference.
+- **Redundancies.** Background re-explained in several sections, a person, nickname, acronym or institution introduced twice, or introduced after its first appearance in reading order. The introduction goes to the first appearance in the final order; later mentions use the short form.
+- **Seams.** Events that fall between two eras and that neither section covers, jumps in time with no transition, and a section that assumes something the reader hasn't been told yet.
+- **Stale claims.** Anything still standing on a premise that collapsed later, and wording that predates a correction from the user or a later finding.
+- **Summary and timeline.** The summary still answers the question with the facts as they finally stand, and every date in the timeline matches the body.
+- **Citations and sources.** The same outlet is named the same way throughout, each section's first mention of a source carries the full link, and every cited URL appears in the Sources section.
+- **Tone drift.** In a report of any tone, the sections should sound like one narrator, not like four agents.
+
+**Fixing.** Work section by section, following "Fix without breaking" in `references/claude-docs.md`; the user may still be editing. Moving or merging text must not lose a fact, a quote or a link: carry every verified detail over to the surviving copy. Then tell the user in chat what the sweep changed, in two to five bullets: contradictions found and how they were settled first, then the cleanups in aggregate ("merged three duplicated passages about the 1998 sale into the Era 2 section"). A contradiction you couldn't settle with sources stays visible in the text and is a candidate for the closing comment.
+
+If the user later asks for new sections or brings new facts (steps 3 and 7), run a sweep scoped to the new material: check it against the rest of the doc for the same defects before you call it done.
+
+### 9. Wrap-up
+
+- Sources section grouped by type (the sweep already checked that every cited URL is in it): official and regulatory documents, other bodies, press by outlet, and secondary and audiovisual references. Add every new source that comes in during review.
+- Leave a single comment in the doc with the most important open question the user needs to settle (e.g., what to do with data that only comes from Wikipedia, or a contradiction the sweep couldn't resolve with sources).
 - End with one line: the link to the doc and what the user can do now.
 
 ## Evidence rules

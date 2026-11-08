@@ -18,6 +18,12 @@ Also read the connector's guide (`guide` with `topic.index`, `topic.editing` and
 - **Replacement phrases:** with `find` plus `as: text`, the resulting phrase has to fit what follows it. Check the ack or run a search (`kind: "search"`) if you replaced half a sentence.
 - **Moving duplicated text:** delete the repeated block, leave a cross-reference, and change the subheading if it no longer fits what's left.
 
+## Sweeping the whole doc
+
+- Read the full doc once before changing anything, and re-read a section right before editing it: by the time you get there, the user may have touched it.
+- To find every mention of a name, date or figure across sections, use `kind: "search"` instead of eyeballing; it also confirms nothing was left behind after a merge.
+- Merging two passages is a rewrite of the surviving block with `as: markdown` (so the links survive), then a `delete` of the duplicate with a cross-reference left in its place, as in "Moving duplicated text" above.
+
 ## Comments
 
 - Leave a single comment of your own at the end, anchored on the main open question, in the report's language.

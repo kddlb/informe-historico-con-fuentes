@@ -48,7 +48,7 @@ Delivery (in the file and in your final reply):
 (a) chronology: date | event | URL(s);
 (b) detailed narrative (10–18 paragraphs) with inline [URL] citations;
 (c) juicy findings: surprising or little-known facts; [if the tone isn't Serious, add:] also documented ironies, contradictions and anecdotes (a promise and its documented breach, two official versions that don't add up) and the liveliest verbatim quotes, each with its URL and told exactly as the source tells it, without embellishment;
-(d) open questions and contradictions, and sources you couldn't read;
+(d) open questions and contradictions, and sources you couldn't read; list separately the events at the edges of your era (which another agent may also cover) and any premise from this brief that you found false, so the final sweep can reconcile them;
 (e) search tally: how many searches each engine ran, which engine first surfaced each key source, and any engine that kept coming back empty or failed.
 If any premise in this brief doesn't hold, say so at the top.
 ```
