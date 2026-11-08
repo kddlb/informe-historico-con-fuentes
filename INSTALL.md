@@ -1,6 +1,6 @@
 # What to install
 
-The skill needs four connections (Firecrawl, YouTube, Exa and Claude Docs) and a few command-line tools. Searches are spread across Firecrawl, Exa and Claude's built-in WebSearch; the last one needs nothing installed. None of this installs itself: follow the section for your system.
+The skill needs four connections (Firecrawl, YouTube, Exa and Claude Docs) and a few command-line tools. The YouTube connection (ytmcp) also handles TikTok. Searches are spread across Firecrawl, Exa and Claude's built-in WebSearch; the last one needs nothing installed. None of this installs itself: follow the section for your system.
 
 ## 1. Connections (same on every system)
 
@@ -11,7 +11,7 @@ In claude.ai → Settings → Connectors, enable:
 | Connector | What for |
 | --- | --- |
 | Firecrawl | One of the three search engines, and the main tool for reading pages and PDFs. |
-| YouTube | Transcripts, comments and contact sheets. This is the ytmcp server, which isn't in the connector directory: add it as a custom connector with `https://ytmcp.losnoco.net/mcp`. |
+| YouTube | Transcripts, comments and contact sheets for YouTube and TikTok videos. This is the ytmcp server, which isn't in the connector directory: add it as a custom connector with `https://ytmcp.losnoco.net/mcp`. |
 | Exa | One of the three search engines (the semantic one), and a fallback for reading pages. |
 | Claude Docs | The doc the report is written in. |
 
@@ -37,7 +37,7 @@ If you have both variants of a service, that's fine: the skill picks the connect
 | --- | --- | --- |
 | `pdftotext`, `pdftoppm`, `pdfimages` (poppler) | Text and images from PDFs | Yes |
 | `tesseract` with the Spanish language pack (`spa`), plus any other language your sources use | OCR for scanned PDFs; without the right pack it mangles accents and ñ | Yes |
-| `yt-dlp` | YouTube subtitles when the YouTube server drops | Yes |
+| `yt-dlp` | YouTube subtitles, and TikTok metadata and video files, when the YouTube server drops | Yes |
 | `jq` | Reading JSON from APIs | Yes |
 | `gh` | GitHub | Only to update the skill |
 | `tsanalyze` (TSDuck) | Analyzing digital TV captures (MPEG-TS) | No |

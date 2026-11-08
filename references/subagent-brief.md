@@ -19,7 +19,8 @@ Tools: load exactly these with ToolSearch "select:[full names, comma-separated]"
   - WebSearch (built in): short plain queries for broad anchoring and mainstream or current press.
 - [full name of firecrawl_scrape] to READ every source you cite (parsers ["pdf"] for PDFs). Fallback for reading: [full name of web_fetch_exa] with maxCharacters raised well above its 3,000 default, then WebFetch (it summarizes, so double-check any quote it gives you).
   firecrawl_search, firecrawl_scrape and web_search_exa all require `objective`; always use: "[the report's goal in one sentence]".
-- [full names of youtube_get_transcript and youtube_get_comments], if the era has video.
+- [full names of youtube_get_transcript and youtube_get_comments], if the era has YouTube video.
+- [full names of tiktok_get_video, tiktok_transcribe, tiktok_get_comments and tiktok_get_contact_sheet], if the era has TikToks. Never pass a TikTok URL to a youtube_* tool. tiktok_transcribe is billed per minute: transcribe only the TikToks you'll cite; if a TikTok is music with text on screen, read it with the contact sheet instead.
 - For PDFs or articles on Wayback: curl the id_ variant, then pdftotext, or tesseract if scanned.
 If a tool fails twice in a row, stop using it (a search engine's share goes to the other two) and note it in your open questions.
 Suggested sources: [agencies, newspapers, archives, specialized wikis].

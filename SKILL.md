@@ -17,7 +17,7 @@ Quotes from sources stay in their original language, because the exact wording i
 
 ## Requirements (check right after creating the doc)
 
-The skill searches the web with three engines used side by side (see "Search mix" below): the built-in **WebSearch**, **Firecrawl** (`firecrawl_search`, and `firecrawl_scrape`, the main tool for reading pages and PDFs) and **Exa** (`web_search_exa`, `web_fetch_exa`). It also needs a **YouTube** server (`youtube_get_video`, `youtube_get_transcript`, `youtube_get_comments`) and the **Claude Docs** connector. On the command line it uses `pdftotext`, `pdftoppm` and `pdfimages` (poppler), `tesseract` with the `spa` language pack (or whichever language the sources are in), `yt-dlp` and `jq`. `tsanalyze` (TSDuck) is optional. What to install is in `INSTALL.md`.
+The skill searches the web with three engines used side by side (see "Search mix" below): the built-in **WebSearch**, **Firecrawl** (`firecrawl_search`, and `firecrawl_scrape`, the main tool for reading pages and PDFs) and **Exa** (`web_search_exa`, `web_fetch_exa`). It also needs the **YouTube** server (ytmcp), which covers YouTube (`youtube_get_video`, `youtube_get_transcript`, `youtube_get_comments`) and TikTok (`tiktok_get_video`, `tiktok_transcribe`, `tiktok_get_comments`, `tiktok_get_user`, `tiktok_get_contact_sheet`), and the **Claude Docs** connector. On the command line it uses `pdftotext`, `pdftoppm` and `pdfimages` (poppler), `tesseract` with the `spa` language pack (or whichever language the sources are in), `yt-dlp` and `jq`. `tsanalyze` (TSDuck) is optional. What to install is in `INSTALL.md`.
 
 ### Prefer the account connectors
 
@@ -25,7 +25,7 @@ Each service can exist in two forms: as a connector on the user's claude.ai acco
 
 Full tool names vary with where the session runs and how the connection was added: Firecrawl may appear as `mcp__Firecrawl__firecrawl_scrape` or `mcp__firecrawl__firecrawl_scrape`, and YouTube as `mcp__YouTube_unofficial__…` or `mcp__ytmcp__…`. So don't load tools with `select:` and a guessed prefix — if the prefix is wrong, nothing loads and the work silently collapses onto WebSearch alone, which defeats the search mix. Instead:
 
-1. Search ToolSearch by tool name: `firecrawl_search firecrawl_scrape`, `youtube_get_transcript youtube_get_comments`, `web_search_exa web_fetch_exa`.
+1. Search ToolSearch by tool name: `firecrawl_search firecrawl_scrape`, `youtube_get_transcript youtube_get_comments`, `tiktok_get_video tiktok_transcribe tiktok_get_comments`, `web_search_exa web_fetch_exa`. The TikTok tools live on the same server as the YouTube ones, so they share its prefix; if the YouTube tools load but the TikTok ones don't, that server is an older ytmcp build: tell the user, and fall back to `yt-dlp` for TikTok.
 2. If a service shows up twice, pick the one that is **not** the local install. The local installs from `INSTALL.md` are named `firecrawl` and `ytmcp`, lowercase; local Exa is the `exa` plugin (skills `exa:search`, `exa:exa-agent`), which ranks below the Exa connector.
 3. Note the full names you picked and pass them in each subagent's brief, so they load exactly those with `select:` without searching again or picking the local variant.
 
@@ -37,7 +37,7 @@ Tell the user what's missing. If it's a connector, it's most likely not enabled 
 
 If one of the three search engines is missing, spread the searches across the two that remain and say so in your first update; with only one left, the report still gets made, but tell the user its coverage is narrower.
 
-If a connection drops mid-work (say, YouTube asks to sign in again), first try the other variant of the same service, if there is one. Then use the fallback: `yt-dlp --write-auto-subs` for YouTube; `web_fetch_exa`, then WebFetch, for reading pages. A search engine that fails twice in a row leaves the rotation for the rest of the job, and its share goes to the other two. Without the right OCR language pack, accents and special letters (ñ, á) get mangled: check figures against the page image.
+If a connection drops mid-work (say, YouTube asks to sign in again), first try the other variant of the same service, if there is one. Then use the fallback: `yt-dlp --write-auto-subs` for YouTube; for TikTok, `yt-dlp` for metadata and the video file, with no transcript (TikTok has no captions to download); `web_fetch_exa`, then WebFetch, for reading pages. A search engine that fails twice in a row leaves the rotation for the rest of the job, and its share goes to the other two. Without the right OCR language pack, accents and special letters (ñ, á) get mangled: check figures against the page image.
 
 ## Search mix
 
@@ -143,7 +143,7 @@ For example, the same fact in the three tones:
 
 When the user contributes a fact, a link or a correction:
 
-1. Find and read the source, whether theirs or another primary one, searching on at least two engines (rule 3 of "Search mix"). A video is checked through the YouTube server (transcript and comments); a forum, by reading the relevant pages; a newspaper page, in the outlet's archive or on the Wayback Machine.
+1. Find and read the source, whether theirs or another primary one, searching on at least two engines (rule 3 of "Search mix"). A video is checked through the YouTube server (transcript and comments; for a TikTok, `tiktok_transcribe` and `tiktok_get_comments`, plus `tiktok_get_contact_sheet` when the message is in on-screen text); a forum, by reading the relevant pages; a newspaper page, in the outlet's archive or on the Wayback Machine.
 2. Integrate it with its source and its degree of certainty. If only comments or a forum back it, write "according to several comments on the video…" or "according to forum users…".
 3. If the source nuances what they said, tell them in one line. Example: "the UTE was going to hire all the evicted staff, not only those who resigned".
 4. When something is cited secondhand (a forum reproducing an article), find the original and replace the citation.
