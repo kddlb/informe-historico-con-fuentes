@@ -1,6 +1,6 @@
 # What to install
 
-The skill needs four connections (Firecrawl, YouTube, Exa and Claude Docs) and a few command-line tools. The YouTube connection (ytmcp) also handles TikTok. Searches are spread across Firecrawl, Exa and Claude's built-in WebSearch; the last one needs nothing installed. None of this installs itself: follow the section for your system.
+The skill needs three research connections (Firecrawl, YouTube and Exa), one place to write the doc (Claude Docs or Notion; with neither, it writes a local Markdown file) and a few command-line tools. The YouTube connection (ytmcp) also handles TikTok. Searches are spread across Firecrawl, Exa and Claude's built-in WebSearch; the last one needs nothing installed. None of this installs itself: follow the section for your system.
 
 ## 1. Connections (same on every system)
 
@@ -13,7 +13,8 @@ In claude.ai → Settings → Connectors, enable:
 | Firecrawl | One of the three search engines, and the main tool for reading pages and PDFs. |
 | YouTube | Transcripts, comments and contact sheets for YouTube and TikTok videos. This is the ytmcp server, which isn't in the connector directory: add it as a custom connector with `https://ytmcp.losnoco.net/mcp`. |
 | Exa | One of the three search engines (the semantic one), and a fallback for reading pages. |
-| Claude Docs | The doc the report is written in. |
+| Claude Docs | The doc the report is written in, by default. |
+| Notion | The alternative home for the doc: used when you ask for the report in Notion, resume one from a Notion link, or Claude Docs isn't connected. Needs edit access to the page or teamspace you name; without a destination, the skill creates a private draft page. |
 
 Connectors run in the cloud and follow your account: Claude Code, claude.ai and the desktop app all use them, without depending on your machine being on or on authenticating each install. The skill prefers them whenever they exist.
 
@@ -25,9 +26,10 @@ If you can't use connectors, install the servers on your machine. In a terminal:
 claude mcp add --scope user --transport http firecrawl https://mcp.firecrawl.dev/v2/mcp-oauth
 claude mcp add --scope user --transport http ytmcp https://ytmcp.losnoco.net/mcp
 claude plugin install exa@claude-plugins-official
+claude mcp add --scope user --transport http notion https://mcp.notion.com/mcp   # optional, only if you write reports in Notion
 ```
 
-Then open Claude Code, run `/mcp` and authenticate **firecrawl** and **ytmcp**: the browser opens for OAuth. No keys to copy. Claude Docs has no local version: it's always an account connector.
+Then open Claude Code, run `/mcp` and authenticate **firecrawl**, **ytmcp** and, if you added it, **notion**: the browser opens for OAuth. No keys to copy. Claude Docs has no local version: it's always an account connector.
 
 If you have both variants of a service, that's fine: the skill picks the connector and keeps the local one as a fallback.
 
@@ -90,7 +92,7 @@ brew install tsduck   # optional
 
 ```sh
 pdftotext -v && tesseract --list-langs | grep -x spa && yt-dlp --version && jq --version
-claude mcp list | grep -iE 'firecrawl|ytmcp|youtube|exa|claude docs'
+claude mcp list | grep -iE 'firecrawl|ytmcp|youtube|exa|claude docs|notion'
 ```
 
 Account connectors are checked under claude.ai → Settings → Connectors.
