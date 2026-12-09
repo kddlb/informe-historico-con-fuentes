@@ -20,7 +20,7 @@ Also read the connector's guide (`guide` with `topic.index`, `topic.editing` and
 
 ## Sweeping the whole doc
 
-- Read the full doc once before changing anything, and re-read a section right before editing it: by the time you get there, the user may have touched it.
+- Read the full doc once before changing anything (`read` it as Markdown, or `export` it) and save that text to `research/doc-snapshot.md` for the sweep reviewer; re-read a section right before editing it: by the time you get there, the user may have touched it.
 - To find every mention of a name, date or figure across sections, use `kind: "search"` instead of eyeballing; it also confirms nothing was left behind after a merge.
 - Merging two passages is a rewrite of the surviving block with `as: markdown` (so the links survive), then a `delete` of the duplicate with a cross-reference left in its place, as in "Moving duplicated text" above.
 
