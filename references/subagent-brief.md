@@ -1,6 +1,6 @@
 # Brief template for an era subagent
 
-Launch one `general-purpose` agent per era, all in the same message. Fill in what's in brackets. Write the brief in the report's language (the language of the prompt that summoned the skill), so the agent's delivery comes back in that language; the template below is in English only for reference.
+Use this template for each delegated or sequential era. Fill the brackets, remove unavailable tools and translate the brief into the report language. Assign a distinct topic directory. Only the lead edits the report.
 
 ```
 Research (in [language]; today is [date]) [subject], era [X]: [year range].
@@ -10,25 +10,26 @@ Topics:
 2. [...]
 (Include the premises to verify, phrased as questions: "did the 1998 sale go through?", not "the 1998 sale".)
 
-Another agent covers [other eras or topics]; don't research them.
+Leave [other eras or topics] to their own research passes.
 
-Tools: load exactly these with ToolSearch "select:[full names, comma-separated]". They are the account connectors, chosen over the local installs; don't look for other variants.
-- Three search engines, used side by side (see "Searching" below):
+Use the following available tools. Check their current schemas and report any missing access.
+- Available search engines:
   - [full name of firecrawl_search] (sources ["web"], domainTools false): precise searches with quoted names, site: or includeDomains on an agency's domain, categories ["pdf"] for minutes and resolutions, sources ["news"] for press.
   - [full name of web_search_exa]: semantic searches; describe the page you wish existed (a retrospective, a forum thread with former staff, a fan wiki) instead of typing keywords.
   - WebSearch (built in): short plain queries for broad anchoring and mainstream or current press.
-- [full name of firecrawl_scrape] to READ every source you cite (parsers ["pdf"] for PDFs). Fallback for reading: [full name of web_fetch_exa] with maxCharacters raised well above its 3,000 default, then WebFetch (it summarizes, so double-check any quote it gives you).
-  firecrawl_search, firecrawl_scrape and web_search_exa all require `objective`; always use: "[the report's goal in one sentence]".
-- [full names of youtube_get_transcript and youtube_get_comments], if the era has YouTube video.
+- Open every source before citing it. Use [page reader, PDF reader and alternatives]. Check quotes against original text.
+  For operations accepting an objective, use "[the report goal in one sentence]".
+- [youtube_get_transcript, youtube_get_comments, youtube_transcribe]. Start with free captions.
+- Paid YouTube and TikTok transcription is pre-authorized for this investigation within [applicable limits]. Use it only for evidence you intend to cite when captions or visible text are insufficient. Check for prior transcriptions. Report each paid video and approximate minutes to the lead immediately for the next update.
 - [full names of tiktok_get_video, tiktok_transcribe, tiktok_get_comments and tiktok_get_contact_sheet], if the era has TikToks. Never pass a TikTok URL to a youtube_* tool. tiktok_transcribe is billed per minute: transcribe only the TikToks you'll cite; if a TikTok is music with text on screen, read it with the contact sheet instead.
 - For PDFs or articles on Wayback: curl the id_ variant, then pdftotext, or tesseract if scanned.
-If a tool fails twice in a row, stop using it (a search engine's share goes to the other two) and note it in your open questions.
+If a tool fails twice in a row, stop using it (a search engine's share goes to remaining available engines) and note it in your open questions.
 Suggested sources: [agencies, newspapers, archives, specialized wikis].
 
-Searching: spread your searches across the three engines; each has its own index, and the sources this report needs hide in different ones.
+Searching: spread your searches across available engines; each has its own index, and the sources this report needs hide in different ones.
 - Open with [Firecrawl | Exa | WebSearch, rotating by era], then route by strength: Firecrawl for documents and precise names, Exa for testimonies and long-tail pages, WebSearch for press and quick anchors.
-- Keep the load roughly even: if one engine has run more than half your searches so far, send the next ones to the other two.
-- Search every premise in this brief, and every disputed date or figure, on at least two engines before calling it confirmed or false.
+- Keep the load roughly even: if one engine has run more than half your searches so far, send the next ones to remaining available engines.
+- Search every premise in this brief, and every disputed date or figure, on at least two engines before calling it confirmed or false. If only one engine works, flag incomplete checks and keep conclusions provisional.
 - When a search comes back thin, rephrase it in the next engine's idiom (operators for Firecrawl, a page description for Exa, a few plain words for WebSearch); don't paste the same string.
 - A search result, Exa highlights included, is a lead: open and read the page before citing it.
 
@@ -53,4 +54,4 @@ Delivery (in the file and in your final reply):
 If any premise in this brief doesn't hold, say so at the top.
 ```
 
-If the user asks for a new topic during research, launch another agent with the same template, scoped to that topic. If they ask to change something for agents already running (e.g., "save everything in cwd"), use SendMessage with each agent's ID, and warn that sources read before the change may not have been saved.
+For new topics, delegate when possible or queue another pass. Send corrections to active researchers when supported and check earlier deliveries for missing evidence or stale conclusions.

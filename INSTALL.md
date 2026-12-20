@@ -1,12 +1,25 @@
-# What to install
+# Installation
 
-The skill needs three research connections (Firecrawl, YouTube and Exa), one place to write the doc (Claude Docs or Notion; with neither, it writes a local Markdown file) and a few command-line tools. The YouTube connection (ytmcp) also handles TikTok. Searches are spread across Firecrawl, Exa and Claude's built-in WebSearch; the last one needs nothing installed. None of this installs itself: follow the section for your system.
+## 1. Codex
 
-## 1. Connections (same on every system)
+Install the skill using the [README](README.md). For a single repository, use `.agents/skills/informe-historico-con-fuentes` inside that repository instead of your home directory. Open a fresh Codex session and check that `$informe-historico-con-fuentes` appears in the skill picker.
 
-### Recommended: claude.ai account connectors
+Use a writable working directory for the report and source files. Enable web access and connect the services available to you through Codex apps or configured MCP servers. No Claude account is required.
 
-In claude.ai → Settings → Connectors, enable:
+| Capability | Use |
+| --- | --- |
+| Native web search and page reading | Find and open sources. Add another engine for independent searches. |
+| Firecrawl and Exa | Search different indexes, read pages and retrieve PDFs. Missing engines reduce coverage. |
+| YouTube and TikTok tools | Check captions, comments, contact sheets and paid transcription separately. The skill pre-authorizes paid transcription for necessary evidence. Specify any limits before starting. |
+| ChatGPT Pages | Preferred live draft. Check create, read and edit access. |
+| Notion | Second choice for a live draft. Grant access to any page you name. Python 3 runs the Markdown converter for snapshot and export. |
+| Local Markdown | With neither document service connected, the report goes to `report/<slug>.md`. |
+
+Subagents are optional. Without them the skill runs each era in turn and checks the finished draft in a separate pass.
+
+### Optional Claude setup
+
+For Claude Code, clone the same repository under `$HOME/.claude/skills/informe-historico-con-fuentes`. Claude prefers Claude Docs, then Notion, then local Markdown. For account connectors, enable the following in Claude settings.
 
 | Connector | What for |
 | --- | --- |
@@ -16,9 +29,7 @@ In claude.ai → Settings → Connectors, enable:
 | Claude Docs | The doc the report is written in, by default. |
 | Notion | The alternative home for the doc: used when you ask for the report in Notion, resume one from a Notion link, or Claude Docs isn't connected. Needs edit access to the page or teamspace you name; without a destination, the skill creates a private draft page. |
 
-Connectors run in the cloud and follow your account: Claude Code, claude.ai and the desktop app all use them, without depending on your machine being on or on authenticating each install. The skill prefers them whenever they exist.
-
-### Local alternative (Claude Code only)
+### Local alternatives for Claude Code
 
 If you can't use connectors, install the servers on your machine. In a terminal:
 
@@ -35,12 +46,14 @@ If you have both variants of a service, that's fine: the skill picks the connect
 
 ## 2. Command-line tools
 
-| Tool | What for | Required |
+Install the utilities for the source types you expect. The checks below assume a POSIX shell unless marked PowerShell.
+
+| Tool | What for | Needed for |
 | --- | --- | --- |
-| `pdftotext`, `pdftoppm`, `pdfimages` (poppler) | Text and images from PDFs | Yes |
-| `tesseract` with the Spanish language pack (`spa`), plus any other language your sources use | OCR for scanned PDFs; without the right pack it mangles accents and ñ | Yes |
-| `yt-dlp` | YouTube subtitles, and TikTok metadata and video files, when the YouTube server drops | Yes |
-| `jq` | Reading JSON from APIs | Yes |
+| `pdftotext`, `pdftoppm`, `pdfimages` (poppler) | Text and images from PDFs | PDF extraction |
+| `tesseract` with the Spanish language pack (`spa`), plus any other language your sources use | OCR for scanned PDFs; without the right pack it mangles accents and ñ | Scans |
+| `yt-dlp` | YouTube subtitles, and TikTok metadata and video files, when the YouTube server drops | Video fallback |
+| `jq` | Reading JSON from APIs | JSON APIs |
 | `gh` | GitHub | Only to update the skill |
 | `tsanalyze` (TSDuck) | Analyzing digital TV captures (MPEG-TS) | No |
 
@@ -92,7 +105,12 @@ brew install tsduck   # optional
 
 ```sh
 pdftotext -v && tesseract --list-langs | grep -x spa && yt-dlp --version && jq --version
-claude mcp list | grep -iE 'firecrawl|ytmcp|youtube|exa|claude docs|notion'
 ```
 
-Account connectors are checked under claude.ai → Settings → Connectors.
+In PowerShell, use `Get-Command pdftotext, pdftoppm, pdfimages, tesseract, yt-dlp, jq` and `tesseract --list-langs`.
+
+In the target session, try this read-only check.
+
+> Check the available tools for informe-historico-con-fuentes. List the search engines, video tools, writable report destinations and agent support you can discover. Do not create a report, run searches or transcribe audio.
+
+Tool discovery alone cannot confirm write permission. A new report should create one draft and immediately return its link or file path.

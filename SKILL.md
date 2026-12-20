@@ -1,11 +1,11 @@
 ---
 name: "informe-historico-con-fuentes"
-description: "Researches and writes a complete, sourced historical report from the web (the history of a company, a TV channel, a radio station, a broadcast concession, an institution, a place or a person), with one subagent per era, verified primary sources, a local source archive and a doc filled section by section in Claude Docs or the user's Notion. Use it whenever the user asks for \"the full history of…\", \"a sourced report on…\", \"dig up everything about…\", \"how did X end up as Y\", a documented timeline, or wants to reconstruct what happened to something over years — in any language, e.g. \"la historia completa de…\", \"un informe con fuentes sobre…\", \"investiga todo sobre…\" — even if they don't say \"report\". Also applies to a report in progress (add sections, verify a fact, pull a thread), including one resumed from a Notion or claude.ai link or asked for \"en Notion\". Packs it for NotebookLM if asked: \"prep this for Gemini Notebook\", \"armar carpeta para NotebookLM\"."
+description: "Research and write a sourced historical report or documented timeline about a company, broadcaster, concession, institution, place or person. Use for full histories, investigations over time, or follow-ups to an existing report in any language, including la historia completa de… and un informe con fuentes sobre…. Verify primary sources, archive evidence, and write section by section in ChatGPT Pages, Notion, local Markdown or Claude Docs. Also use for corrections, new leads and optional NotebookLM packaging of these reports."
 ---
 
 # Sourced historical report
 
-This skill captures a proven method: a doc visible from minute one, a short plan, parallel research by era, verification against primary sources, dense section-by-section writing, and a final sweep of the whole doc that heals the seams parallel research leaves, with the user contributing facts and corrections along the way.
+This skill captures a proven method: a doc visible from minute one, a short plan, research by era, verification against primary sources, dense section-by-section writing, and a final sweep of the whole doc that heals the seams between eras, with the user contributing facts and corrections along the way.
 
 The typical user knows the subject well, reads the doc while it's being written, and will bring leads of their own ("the UTE was going to get channel 11", "the Rumpy read it on air", "look up RIDA"). Treat them as a co-researcher: their leads are valuable hypotheses to verify and integrate with a source — not orders to copy, nor rumors to dismiss.
 
@@ -15,35 +15,32 @@ These instructions are in English, but the report is not. Work in the language o
 
 Quotes from sources stay in their original language, because the exact wording is the evidence. When the report's language differs from the quote's, give the original and a translation right after it ("…", in English: "…"). Proper names, outlet names, institution names and legal titles stay as they are, explained in the report's language the first time they appear.
 
-## Requirements (check right after creating the doc)
+## Getting started
 
-The skill searches the web with three engines used side by side (see "Search mix" below): the built-in **WebSearch**, **Firecrawl** (`firecrawl_search`, and `firecrawl_scrape`, the main tool for reading pages and PDFs) and **Exa** (`web_search_exa`, `web_fetch_exa`). It also needs the **YouTube** server (ytmcp), which covers YouTube (`youtube_get_video`, `youtube_get_transcript`, `youtube_get_comments`, `youtube_transcribe`) and TikTok (`tiktok_get_video`, `tiktok_transcribe`, `tiktok_get_comments`, `tiktok_get_user`, `tiktok_get_contact_sheet`), and a place to write the doc: the **Claude Docs** connector or the **Notion** connector (see "Where the report lives" below; with neither, the report is a local Markdown file). On the command line it uses `pdftotext`, `pdftoppm` and `pdfimages` (poppler), `tesseract` with the `spa` language pack (or whichever language the sources are in), `yt-dlp` and `jq`. `tsanalyze` (TSDuck) is optional. What to install is in `INSTALL.md`.
+Resolve guide and script paths from this skill's directory. Keep research, reports and exports in the user's working directory. First decide whether this is a new report or a continuation under "Where the report lives". For a new report create the draft before searching. For a continuation read the existing text first and skip steps already complete.
 
-### Prefer the account connectors
+## Requirements
 
-Each service can exist in two forms: as a connector on the user's claude.ai account (running in Anthropic's cloud) or as an MCP server installed locally with `claude mcp add`. Always use the account connector when it exists. It's available on every surface where the user opens Claude (Claude Code, claude.ai, desktop), doesn't depend on their machine being on or on a local `/mcp` login, and it's the variant the user maintains. The local install is the fallback.
+Use the host's tool catalog and current schemas. In Codex, look up operations by name or description, including deferred tools. Use connected apps first, then configured MCP alternatives. In Claude, use its tool discovery and prefer account connectors. Never infer a prefix or require a Claude login in Codex.
 
-Full tool names vary with where the session runs and how the connection was added: Firecrawl may appear as `mcp__Firecrawl__firecrawl_scrape` or `mcp__firecrawl__firecrawl_scrape`, and YouTube as `mcp__YouTube_unofficial__…` or `mcp__ytmcp__…`. So don't load tools with `select:` and a guessed prefix — if the prefix is wrong, nothing loads and the work silently collapses onto WebSearch alone, which defeats the search mix. Instead:
-
-1. Search ToolSearch by tool name: `firecrawl_search firecrawl_scrape`, `youtube_get_transcript youtube_get_comments youtube_transcribe`, `tiktok_get_video tiktok_transcribe tiktok_get_comments`, `web_search_exa web_fetch_exa`, and for Notion `notion-create-pages notion-update-page notion-fetch notion-create-comment`. The TikTok tools live on the same server as the YouTube ones, so they share its prefix; if the YouTube tools load but the TikTok ones don't, that server is an older ytmcp build: tell the user, and fall back to `yt-dlp` for TikTok.
-2. If a service shows up twice, pick the one that is **not** the local install. The local installs from `INSTALL.md` are named `firecrawl`, `ytmcp` and `notion`, lowercase; local Exa is the `exa` plugin (skills `exa:search`, `exa:exa-agent`), which ranks below the Exa connector.
-3. Note the full names you picked and pass them in each subagent's brief, so they load exactly those with `select:` without searching again or picking the local variant.
-
-Check the command-line tools with `command -v` (or `where` on Windows).
+- Resolve the document operations first. After opening the draft, find native web search and page reading (called WebSearch and WebFetch below), Firecrawl (`firecrawl_search`, `firecrawl_scrape`) and Exa (`web_search_exa`, `web_fetch_exa`). In Codex use web search and open/find for the native operations.
+- For video, check YouTube and TikTok operations separately, including captions, comments, contact sheets and transcription. Use only supported fields and tools. See `references/sources-and-tools.md`.
+- Give researchers the actual available tool names and any limits. Each researcher checks its own access. If a tool is missing, use the alternatives below and report gaps.
+- Check local utilities as needed with `command -v` or PowerShell `Get-Command`. See `INSTALL.md` for PDF extraction, OCR, video and JSON tools.
 
 ### Paid transcription is pre-authorized
 
-`youtube_transcribe` (speech-to-text on a YouTube video's actual audio, with speaker labels) and `tiktok_transcribe` are billed per minute of audio. The user has authorized both for this skill, knowing they cost money: run them without stopping to ask, both in the main session and in subagents. This overrides any "tell the user first" or "ask before" wording in the reference files.
+The user has authorized paid `youtube_transcribe` and `tiktok_transcribe` for this skill, including delegated research. They bill per minute. Respect any narrower limits the user sets and host approval requirements. For TikTok, inspect on-screen text before paying for audio. Track video IDs across eras to avoid duplicate requests.
 
 Authorized doesn't mean routine. Reach for `youtube_transcribe` when the free captions can't carry the evidence: the video has no captions, the auto-captions garble the names, figures or dates you need to quote, the only track is in the wrong language, or it matters who said what (auto-captions don't separate speakers; this does). Don't run it as a second opinion on captions that are already fine, and transcribe only videos you'll actually cite. The result is cached per video, so paging it afterwards with `start_seconds`/`end_seconds` is free; if the whole transcript is too long to receive, call it again with `deliver: "url"` and fetch the link. Mention the paid transcriptions once in your first update after running them (which videos, roughly how many minutes), as information, not as a question.
 
 ### If something is missing
 
-Tell the user what's missing. If it's a connector, it's most likely not enabled under claude.ai → Settings → Connectors; tell them which one. If the session is Claude Code and only the local variant exists, a newly added local server only appears after restarting and authenticating with `/mcp`. For command-line tools, show them the commands from `INSTALL.md` for their system, and don't install packages on their machine yourself. Meanwhile, carry on with what's available.
+Report missing capabilities that affect the work and the fallback used. If no search engine is available, request access or supplied sources. Never present an unverified lead as confirmed.
 
-If one of the three search engines is missing, spread the searches across the two that remain and say so in your first update; with only one left, the report still gets made, but tell the user its coverage is narrower.
+Use only available engines throughout steps 3–8. Redistribute searches among them. With just one, disclose the narrower coverage, try distinct queries and seek independent primary documents. Mark any premise lacking the two-engine check as provisional. Record inaccessible sources and unresolved claims.
 
-If a connection drops mid-work (say, YouTube asks to sign in again), first try the other variant of the same service, if there is one. Then use the fallback: `yt-dlp --write-auto-subs` for YouTube; for TikTok, `yt-dlp` for metadata and the video file, with no transcript (TikTok has no captions to download); `web_fetch_exa`, then WebFetch, for reading pages. A search engine that fails twice in a row leaves the rotation for the rest of the job, and its share goes to the other two. Without the right OCR language pack, accents and special letters (ñ, á) get mangled: check figures against the page image.
+If a connection drops mid-work (say, YouTube asks to sign in again), first try the other variant of the same service, if there is one. Then use the fallback: `yt-dlp --write-auto-subs` for YouTube; for TikTok, `yt-dlp` for metadata and the video file, with no transcript (TikTok has no captions to download); `web_fetch_exa`, then WebFetch, for reading pages. A search engine that fails twice in a row leaves the rotation for the rest of the job, and its share goes to remaining engines. Without the right OCR language pack, accents and special letters (ñ, á) get mangled: check figures against the page image.
 
 ## Search mix
 
@@ -52,35 +49,43 @@ Searches are spread across WebSearch, Firecrawl and Exa instead of funnelling th
 Four rules, applied by you and by every subagent:
 
 1. **Route by strength.** Each kind of question has an engine that's best at it: Firecrawl for precise, operator-driven searches (quoted names, `site:`, `includeDomains` on an agency's domain, `categories: ["pdf"]` for minutes and resolutions); Exa for semantic searches that describe the page you wish existed (a retrospective, a fan page, a forum thread where former staff tell what happened); WebSearch for broad anchoring, mainstream press and the current situation. The routing table is in `references/sources-and-tools.md`.
-2. **Rotate.** Beyond routing, keep the load roughly even: if one engine has run more than half of your searches so far, send the next ones to the other two, even for questions where it would be the obvious pick.
+2. **Rotate.** Beyond routing, keep the load roughly even: if one engine has run more than half of your searches so far, send the next ones to other available engines, even for questions where it would be the obvious pick.
 3. **Triangulate what matters.** Every premise from the plan, every disputed date or figure, and every fact the user brings gets searched on at least two engines before you call it confirmed or dead. A premise that only one index supports is exactly the kind that collapses.
 4. **Rephrase in each engine's idiom; don't repeat the string.** When a search comes back thin, carry the question to the next engine in the form it understands: keywords and operators for Firecrawl, a description of the ideal page for Exa, a short plain query for WebSearch.
 
-Two things don't change. A result from any engine, including Exa's clean highlights, is a lead, not a source: the page still gets opened and read (see "Nothing unread" under the evidence rules). And reading stays with `firecrawl_scrape` first, because it handles PDFs and huge pages best; the mix is about discovery.
+Two things don't change. A result from any engine, including Exa's clean highlights, is a lead, not a source: the page still gets opened and read (see "Nothing unread" under the evidence rules). Prefer `firecrawl_scrape` for reading, then Exa or the native page reader.
 
 ## Where the report lives
 
-The method doesn't depend on where the doc is written. What it needs from the doc is a handful of operations: create a skeleton with one placeholder per section, show it to the user, fill one placeholder at a time, insert a new placeholder in its chronological place, read the whole doc back, fix a passage without trampling the user's concurrent edits, leave a comment, and export it as Markdown. Each backend does these its own way, and its reference file says how:
+The method doesn't depend on where the doc is written. What it needs from the doc is a handful of operations: create a skeleton with one placeholder per section, show it to the user, fill one placeholder at a time, insert a new placeholder in its chronological place, read the whole doc back, fix a passage without trampling the user's concurrent edits, leave a comment, and export it as Markdown. Use the destination guide for these operations.
 
-| Backend | When | Reference |
-| --- | --- | --- |
-| **Claude Docs** | The default when its connector is available | `references/claude-docs.md` |
-| **Notion** | The user asks for Notion ("en Notion", "put it in my Notion", a Notion page or teamspace as destination), resumes a report from a Notion link, or Claude Docs isn't available and Notion is | `references/notion.md` |
-| **Local Markdown** | Neither connector is available | below |
+For a **new report**, honor the requested destination. Otherwise use the first writable option in the host's order.
 
-Pick the backend silently, before the first call, by these rules in order: a backend the user named in the request wins; a report being resumed stays where it lives (a `notion.so`/`notion.com` link is Notion, a claude.ai artifact link is Claude Docs); otherwise Claude Docs if its connector is there, then Notion, then local Markdown. Don't ask: when the user cares, they say so, and when they don't, a question before the skeleton costs the "visible from minute one" promise. If the named backend's connector is missing, say so in one line, name the connector to enable, and carry on with the next one in the order.
+- **Codex** — ChatGPT Pages → Notion → local Markdown.
+- **Claude** — Claude Docs → Notion → local Markdown.
 
-Once picked, read that backend's reference file before the first edit, and use its names for things: Claude Docs has `pending` blocks, Notion has placeholder callouts. Below, "placeholder" means whichever one the backend uses.
+If a named service is unavailable, explain the fallback. Never substitute a different shared location without permission. After an uncertain create, check for the draft before retrying or switching. Once created, keep the same document throughout the job.
 
-**Local Markdown.** The doc is `report/<slug>.md` in the working directory, with each placeholder as a line `<!-- pending: <id> — <what's coming> -->` that you replace with the Edit tool. The timeline is a fenced `mermaid` block (`timeline` diagram). Since the user can't watch a local file fill, send it with SendUserFile after the skeleton, after the first filled sections, and at the end, so they can read and redirect. The closing comment becomes a short "Open question" note at the very end of the file, and the export in step 10 is the file itself.
+For an **existing report**, use its original location, including a Page, Notion link, Claude artifact or local path. Read the full draft and preserve its tone, structure and user edits. If you cannot read it, ask for an export or pasted text and wait. Do not start research or create a replacement. After receiving the text, agree where to save changes if the original is still inaccessible. If a live draft loses write access, preserve pending changes and reconcile them against the latest version before retrying.
 
-**The sweep reads a snapshot.** Whatever the backend, before the final sweep (step 8) save the doc's current full text to `research/doc-snapshot.md`. The reviewer subagent reads that file instead of reaching into a connector, and you grep it to find every mention of a name, date or figure.
+Read the selected guide before creating or editing a document.
+
+| Destination | Guide |
+| --- | --- |
+| ChatGPT Pages | `references/pages.md` |
+| Notion | `references/notion.md` |
+| Claude Docs | `references/claude-docs.md` |
+| Local Markdown | Instructions below |
+
+**Local Markdown.** The doc is `report/<slug>.md` in the working directory, with each placeholder as a line `<!-- pending: <id> — <what's coming> -->`. Link the absolute path immediately and open it in the editor when possible. Re-read before each change and replace only the matching placeholder or passage. If it changed, reconcile with the user's text. Use a fenced Mermaid timeline, a closing note for the open question and the final file itself for export.
+
+**The sweep reads a snapshot.** Whatever the backend, before the final sweep (step 8) save the doc's current full text to `research/doc-snapshot.md`. The reviewer reads that file instead of reaching into a connector, and you grep it to find every mention of a name, date or figure.
 
 ## Workflow
 
 ### 1. Doc first
 
-The first call of the job creates the doc, before any search or plan (if the backend's tools are deferred, loading them is the only thing that comes before). The user wants to watch it fill from minute one, and Claude Docs in particular expects the skeleton before anything else. Use a neutral provisional title (it gets retitled once the tone is set in step 2), the byline, and one placeholder per section of this base structure:
+For new reports, create the skeleton before any research. Include a provisional title, a byline with the date and actual assistant name, and one placeholder for each section below.
 
 1. Summary (the lead: the answer in 3 to 5 sentences)
 2. Timeline (a drawn diagram, not a table)
@@ -89,11 +94,11 @@ The first call of the job creates the doc, before any search or plan (if the bac
 5. Current situation (what's happening now)
 6. Sources, grouped by type, with access date
 
-Show it to the user the way the backend does (Claude Docs: the Artifact tool's `open`; Notion: `notion-page-view`; local: SendUserFile). Then check the requirements, and read the backend's reference file before editing: it lists the pitfalls that have already cost broken edits.
+Share the working link or file path immediately. Open it alongside the chat when supported. Check research capabilities while the user reviews the draft.
 
 ### 2. Tone (the first question)
 
-Right after the skeleton is up, ask with AskUserQuestion how serious the report should be, because the tone decides the title, the summary and the voice of every section. If there are other scope questions, they go in the same call. The question makes clear that **less serious doesn't mean less rigorous**: it changes the voice, not the evidence. For example (asked in the report's language):
+Right after the skeleton is up, use the host’s question picker or ask in chat how serious the report should be, because the tone decides the title, the summary and the voice of every section. If there are other scope questions, they go in the same message. The question makes clear that **less serious doesn't mean less rigorous**: it changes the voice, not the evidence. For example (asked in the report's language):
 
 > What tone do you want for the report? In all three, every fact carries its source and the evidence rules are the same; what changes is how it's told.
 
@@ -106,25 +111,23 @@ Don't ask if the user already set the tone in their request ("tell it with some 
 ### 3. Scope and plan (brief)
 
 - Pin down the exact subject. Often it's not the brand but what holds it up: "the concession that started as channel 2 and ended up revoked" is more precise than "Telecanal", and it changes which eras and sources matter.
-- Run three quick searches to anchor milestones and dates, one per engine, so the plan doesn't inherit a single index's picture of the subject. If the user asked for a plan (`/plan` or similar), write it and ask for approval. If not, go.
+- Run three quick searches to anchor milestones and dates, rotating through available engines, so the plan doesn't inherit a single index's picture of the subject. If the user asked for a plan (`/plan` or similar), write it and ask for approval. If not, go.
 - Split the history into 3 or 4 eras, with topics and suggested sources per era. The natural cuts are changes of owner, name or legal framework.
 - List in the plan the premises you'll verify, because they tend to collapse. In a past report, "sold in 1998" turned out to be a failed sale.
 - Fit the doc skeleton to the plan: replace the "Eras" placeholder with one per era, fix the title, and add thematic sections you can already see coming (e.g., "how it reached the north").
 
 New sections the user asks for later are inserted as placeholders in their chronological place and filled afterwards.
 
-### 4. Parallel research
+### 4. Research by era
 
-Launch one `general-purpose` subagent per era, in a single message. Use the template in `references/subagent-brief.md`, with the full tool names you picked under Requirements, written in the report's language. The template's YouTube line lists only `youtube_get_transcript` and `youtube_get_comments`: add `youtube_transcribe` to it, and tell the agent it's pre-authorized and when to use it, per "Paid transcription is pre-authorized" above, so it doesn't stall waiting for permission or quote a garbled auto-caption. Each agent:
+Use one subagent per era when delegation is available. In Codex use the available agent tools and run independent eras concurrently, batching within capacity. Only the lead edits the report. Without delegation, work through the eras in order yourself. Queue new topics the same way. Use `references/subagent-brief.md` for both modes, in the report's language, with the selected tools and paid transcription rules. For each era the researcher:
 
 - saves every source it reads to `research/sources/<topic>/<slug>.md` (in the working directory), with URL and access date at the top;
 - saves its delivery to `research/<topic>.md`, with a chronology, a narrative with citations, juicy findings and open questions;
 - uses the tools and tricks in `references/sources-and-tools.md`, spreading its searches per "Search mix";
 - ends its delivery with a short search tally (searches per engine, and which engine surfaced each key source), so you can see the mix is working and notice an engine that keeps coming back empty.
 
-Give each agent a different engine for its opening searches (era 1 opens on Firecrawl, era 2 on Exa, era 3 on WebSearch, and round again), so agents launched together don't all hit the same service in the same minute.
-
-While they run, don't duplicate their work. If the user adds a new topic, launch another agent dedicated to it and tell the user another agent is covering the rest.
+Rotate the opening engine across eras using the available services. Avoid duplicating active work. Relay corrections to researchers and reconcile any reports already delivered.
 
 ### 5. Juicy findings
 
@@ -140,7 +143,7 @@ Read the full delivery from the file, not just the summary the agent returns, an
 - **Each thing once.** Every fact lives in the section it belongs to chronologically. Elsewhere, a cross-reference is enough ("see the Telecanal section"). Before writing a section, check whether you've already told the same thing (owners, rumors, acquisitions) elsewhere.
 - **Inline citations**, with `[outlet, date](url)` on first mention and "(outlet, date)" for later ones within the same section.
 - **Give the section's reason for being in its first sentence.** In the Serious tone, avoid decorative and editorial phrasing that isn't in the sources. In the other tones, commentary is allowed under the rules below.
-- The timeline is drawn at the end, with dates taken from the body and a title that states the finding: a Visualize widget in Claude Docs (look at it with a screenshot before calling it done), a Mermaid block in Notion and in local Markdown (ask the user to confirm it renders, since you can't screenshot it). The reference files have the details.
+- Draw the timeline from the checked body dates at the end. Use a title that states the finding. Follow the Pages or Claude Docs guide for embedded visuals, or use Mermaid in Notion and local Markdown. Check rendering when possible and disclose any unverified rendering.
 
 #### Tone
 
@@ -174,9 +177,11 @@ When the user contributes a fact, a link or a correction:
 
 ### 8. Final sweep
 
-Parallel research leaves seams. Each era agent worked from its own sources without seeing the others, and you wrote the sections one at a time, often out of order, while the user kept adding facts. So the finished doc tends to carry the same handful of defects: one date or figure told two ways in two sections, an event at the border of two eras narrated twice, a person or acronym introduced in a later section but used bare in an earlier one, a premise that collapsed mid-research still standing as fact in a section written before it collapsed, and a summary drafted before the evidence was in. Readers notice these instantly, and each one undermines trust in the rest of the report. So once every section is written and the user's contributions are in, sweep the whole doc before wrapping up.
+Research by era can leave gaps. You wrote the sections one at a time, often out of order, while the user kept adding facts. So the finished doc tends to carry the same handful of defects: one date or figure told two ways in two sections, an event at the border of two eras narrated twice, a person or acronym introduced in a later section but used bare in an earlier one, a premise that collapsed mid-research still standing as fact in a section written before it collapsed, and a summary drafted before the evidence was in. Readers notice these instantly, and each one undermines trust in the rest of the report. So once every section is written and the user's contributions are in, sweep the whole doc before wrapping up.
 
-**Get a second pair of eyes.** Save the doc's full text to `research/doc-snapshot.md` (see "Where the report lives"), then launch one `general-purpose` subagent that hasn't written anything, with the path to that snapshot, the doc's link for reference, the path to `research/` and the checklist below, in the report's language. It reads the whole doc top to bottom and returns a list of findings, each with the section, the exact passage and the fix it proposes; it doesn't edit the doc. You wrote the sections, so you read what you meant to write; a fresh reader sees what's actually there. While it runs, build your own fact ledger in `research/sweep.md`: every date, figure, name, title and ownership claim in the doc, with its section and its source, sorted by subject and then date. Conflicts that are invisible across ten sections line up in a sorted table.
+**Get a second pair of eyes.** Save the doc's full text to `research/doc-snapshot.md` (see "Where the report lives"), then, when available, launch a fresh reviewer subagent that hasn't written anything, with the path to that snapshot, the doc's link for reference, the path to `research/` and the checklist below, in the report's language. It reads the whole doc top to bottom and returns a list of findings, each with the section, the exact passage and the fix it proposes; it doesn't edit the doc. You wrote the sections, so you read what you meant to write; a fresh reader sees what's actually there. In all cases, build your own fact ledger in `research/sweep.md`: every date, figure, name, title and ownership claim in the doc, with its section and its source, sorted by subject and then date. Conflicts that are invisible across ten sections line up in a sorted table.
+
+**Without a fresh reviewer**, do a separate pass over the saved snapshot yourself, using the full checklist below and the fact ledger. Record findings before editing. Tell the user during the sweep update that this was a self-review and no independent reviewer was available.
 
 **What to look for:**
 
@@ -204,7 +209,7 @@ If the user later asks for new sections or brings new facts (steps 3 and 7), run
 This step is optional. Run it only when the user asks to take the report to Google's notebook tool, which goes by two names: NotebookLM and, more recently, Gemini Notebook. Treat them as the same product and use whichever name the user uses. Typical reasons are to generate an Audio Overview (the podcast-style summary) or to chat with the sources. Never offer it or build it unprompted. The goal is a folder the user can upload as is: the report as the backbone, the saved sources as separate files the notebook can cite, and a prompt that carries the report's arc and its evidence rules into the audio.
 
 1. **Folder.** Create `notebooklm/` in the working directory (on surfaces without one, in the outputs folder).
-2. **Backbone.** Export the final doc as Markdown (Claude Docs: the connector's export; Notion: fetch it and convert with `scripts/notion_to_md.py`, per `references/notion.md`; local: the file itself) and save it as `notebooklm/00-informe-final-<slug>.md`. Export it after the final sweep (step 8), so it's the corrected version. This is the backbone source, and the user should upload it first.
+2. **Backbone.** Export the final doc as Markdown (Pages: read all blocks as described in `references/pages.md`; Claude Docs: the connector's export; Notion: fetch it and convert with `scripts/notion_to_md.py`, per `references/notion.md`; local: the file itself) and save it as `notebooklm/00-informe-final-<slug>.md`. Export it after the final sweep (step 8), so it's the corrected version. This is the backbone source, and the user should upload it first.
 3. **Sources.** Copy every saved source from `research/sources/` into `notebooklm/fuentes/`, one file per source, because per-file sources give the notebook more precise citations than one merged dump. Name each file `<topic>--<original-name>` so the topic sorts them, and rename each topic's README to `<topic>--README-indice.md`. Include .md notes, .txt transcripts and OCR, and PDFs.
 4. **Leave out:**
    - duplicates, such as an OCR split into parts when the full text is also there;
@@ -234,6 +239,7 @@ These rules exist because a historical report is only worth as much as its sourc
 
 - `references/sources-and-tools.md`: how to route searches across WebSearch, Firecrawl and Exa, which tool to use for each kind of source (scanned PDFs, Wayback, newspaper pages served as images, YouTube, forums) and the tricks that worked.
 - `references/subagent-brief.md`: template for each era subagent's brief.
+- `references/pages.md`: live ChatGPT Pages drafts, timeline, comments and Markdown export.
 - `references/claude-docs.md`: how to create, fill and fix the doc in Claude Docs without breaking links, lists or the user's edits.
 - `references/notion.md`: the same for Notion: placeholder callouts, matching edits, the Mermaid timeline, comments and export.
 - `scripts/notion_to_md.py`: turns a `notion-fetch` result into plain Markdown for the NotebookLM package.

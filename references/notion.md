@@ -2,17 +2,17 @@
 
 Read this before the first edit when the report lives in Notion (see "Where the report lives" in `SKILL.md`). Page content is Notion-flavored Markdown: before writing the first time, read its spec with `notion-fetch` on `notion://docs/notion-flavored-markdown-spec` (or the server's resource of the same URI). This file summarizes what was tested against the real connector and what avoids broken edits.
 
-The tools: `notion-create-pages`, `notion-update-page`, `notion-fetch`, `notion-create-comment`, `notion-search`, `notion-page-view`, `notion-move-pages`. Resolve their full names like the other connectors (search ToolSearch by tool name, prefer the account connector over a local `notion` install).
+The tools: `notion-create-pages`, `notion-update-page`, `notion-fetch`, `notion-create-comment`, `notion-search`, `notion-page-view`, `notion-move-pages`. Match these operations to the host catalog, allowing underscores instead of hyphens. Use only fields in the current schema.
 
 ## Where the page goes
 
 - If the user named a place ("in my Research page", "in the Broadcast teamspace"), find it with `notion-search` and create the page with that `parent`.
 - If they named none, create it with `creation_mode: "draft"` (a private page at the workspace level), don't ask where first, and say in your first update that it's private and you can move it with `notion-move-pages` once they name a destination.
-- After creating it, show it with `notion-page-view` and its `page_id`, the Notion equivalent of opening the Claude Docs artifact.
+- After creating it, share its URL and use `notion-page-view` with its `page_id` if available.
 
 ## Create and fill
 
-- **Skeleton.** One `notion-create-pages` call with `allow_async: false` (the next calls need the page). The title goes in `properties.title`, never in the content. The first line of content is the byline: `<date start="YYYY-MM-DD" /> · Claude`. Then one placeholder per section, a gray callout whose bold label carries a unique id and whose text says what's coming:
+- **Skeleton.** One `notion-create-pages` call with `allow_async: false` (the next calls need the page). The title goes in `properties.title`, never in the content. The first line of content is the byline: `<date start="YYYY-MM-DD" /> · Codex` (use the actual host name). Then one placeholder per section, a gray callout whose bold label carries a unique id and whose text says what's coming:
 
   ```
   <callout icon="⏳" color="gray_bg">
@@ -38,7 +38,7 @@ The tools: `notion-create-pages`, `notion-update-page`, `notion-fetch`, `notion-
 
 ## The timeline
 
-Notion has no widget like Claude Docs' Visualize. Draw the timeline as a fenced `mermaid` code block, which Notion renders as a diagram:
+Draw the timeline as a fenced `mermaid` code block, which Notion renders as a diagram:
 
 ````
 ```mermaid
@@ -72,6 +72,6 @@ Keep labels short (one line each), put several events in one year as `1998 : fir
 - The closing comment goes with `notion-create-comment` on the page, anchored on the passage the open question is about with `selection_with_ellipsis` (about ten characters from each end of a passage inside one block, joined by `...`), in the report's language.
 - Notion comments don't wake this session. If the user leaves comments, read them when they ask (`notion-get-comments`, or `notion-fetch` with `include_discussions: true` to see where they're anchored), and otherwise take edits in chat.
 
-## Export (NotebookLM step)
+## Snapshot and NotebookLM export
 
-`notion-fetch` the final page and run `scripts/notion_to_md.py` on the saved output to get plain Markdown: it turns `<b>`/`<i>`/`<s>` into Markdown emphasis, date mentions into dates, drops callout wrappers and the page envelope, and leaves links, tables and the Mermaid block untouched. Check the result for leftover tags (`grep -n '<[a-z]' file.md`) before putting it in the package.
+Use `notion-fetch` to read the full page before review and again for any final export. Check for truncation, retrieve missing sections in order and run `scripts/notion_to_md.py` on the saved output to get plain Markdown: it turns `<b>`/`<i>`/`<s>` into Markdown emphasis, date mentions into dates, drops callout wrappers and the page envelope, and leaves links, tables and the Mermaid block untouched. Check the result for leftover tags (`grep -n '<[a-z]' file.md`) before saving the snapshot or packaging the export.

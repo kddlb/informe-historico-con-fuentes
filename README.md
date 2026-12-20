@@ -1,20 +1,27 @@
 # informe-historico-con-fuentes
 
-A Claude skill for researching and writing historical reports with verified sources. It works with one subagent per era, keeps a local source archive, and writes the report section by section into Claude Docs or Notion (or a local Markdown file when neither is connected). The instructions are in English; the report comes out in whatever language you ask in.
+A Codex skill for researching and writing historical reports in the language you request. It verifies claims against primary sources, keeps a local evidence archive and fills a live draft section by section. Claude users can still use the same skill.
 
-## Installation
+## Install for Codex
+
+With Git installed, run this in a terminal or PowerShell.
 
 ```sh
-git clone git@github.com:kddlb/informe-historico-con-fuentes.git ~/.claude/skills/informe-historico-con-fuentes
+git clone https://github.com/kddlb/informe-historico-con-fuentes.git "$HOME/.agents/skills/informe-historico-con-fuentes"
 ```
 
-On Windows, the folder is `%USERPROFILE%\.claude\skills\informe-historico-con-fuentes`. Then install the dependencies per `INSTALL.md`: the claude.ai connectors (Firecrawl, YouTube, Exa, and Claude Docs or Notion), which the skill prefers, or their local alternatives, plus the command-line tools for Debian/Ubuntu, Fedora, Arch, Windows or macOS.
+For an unpublished checkout, copy this directory to the same destination instead. See [Codex skill locations](https://learn.chatgpt.com/docs/build-skills) and [setup and Claude compatibility](INSTALL.md).
 
-## Contents
+## Try it
 
-- `SKILL.md`: the workflow, the tone choice, the evidence rules, the language rule and the requirements.
-- `references/`: tools by kind of source, the subagent brief template, and notes for editing in Claude Docs and in Notion.
-- `scripts/notion_to_md.py`: converts a fetched Notion page to plain Markdown (for the NotebookLM package).
-- `INSTALL.md`: what to install on each system.
+> $informe-historico-con-fuentes Investiga la historia completa de Magic TV en Chile con fuentes verificadas. Usa un tono serio.
+
+Codex starts in ChatGPT Pages, then tries Notion and finally local Markdown if needed. You can name a different destination. To continue an existing report, provide its link or path. If the assistant cannot read it, supply an export or paste the text.
+
+Researchers cover different eras in parallel when available. A single agent can also work sequentially and disclose its own review. Research files stay under `research/` in the working directory. Use a separate working directory for each investigation. Ask for a NotebookLM package to export the report and sources.
+
+**Paid audio transcription** is pre-authorized under this skill's instructions for YouTube and TikTok evidence when free material is insufficient. The agent reports the videos and approximate minutes afterward. Specify any spending limits before research starts.
+
+See [the workflow](SKILL.md), [Pages guide](references/pages.md) and [research tools](references/sources-and-tools.md).
 
 First used for the report on the RIDA network and Magic TV (September 2026).
