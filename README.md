@@ -1,6 +1,6 @@
 # informe-historico-con-fuentes
 
-A Codex skill for researching and writing historical reports in the language you request. It verifies claims against primary sources, keeps a local evidence archive and fills a live draft section by section. Claude users can still use the same skill.
+A Codex skill for researching and writing historical reports in the language you request. Full reports on any topic require at least 13,000 words of sourced prose, verified after editing. The skill verifies claims against primary sources, keeps a local evidence archive and fills a live draft section by section. Claude users can still use the same skill.
 
 ## Install for Codex
 

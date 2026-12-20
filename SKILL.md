@@ -1,6 +1,6 @@
 ---
 name: "informe-historico-con-fuentes"
-description: "Research and write a sourced historical report or documented timeline about a company, broadcaster, concession, institution, place or person. Use for full histories, investigations over time, or follow-ups to an existing report in any language, including la historia completa de… and un informe con fuentes sobre…. Verify primary sources, archive evidence, and write section by section in ChatGPT Pages, Notion, local Markdown or Claude Docs. Also use for corrections, new leads and optional NotebookLM packaging of these reports."
+description: "Research and write a sourced historical report or documented timeline on any topic, including companies, broadcasters, concessions, institutions, places and people. Use for full histories, investigations over time, or follow-ups to an existing report in any language, including la historia completa de… and un informe con fuentes sobre…. Verify primary sources, archive evidence, and write section by section in ChatGPT Pages, Notion, local Markdown or Claude Docs. Also use for corrections, new leads and optional NotebookLM packaging of these reports."
 ---
 
 # Sourced historical report
@@ -8,6 +8,10 @@ description: "Research and write a sourced historical report or documented timel
 This skill captures a proven method: a doc visible from minute one, a short plan, research by era, verification against primary sources, dense section-by-section writing, and a final sweep of the whole doc that heals the seams between eras, with the user contributing facts and corrections along the way.
 
 The typical user knows the subject well, reads the doc while it's being written, and will bring leads of their own ("the UTE was going to get channel 11", "the Rumpy read it on air", "look up RIDA"). Treat them as a co-researcher: their leads are valuable hypotheses to verify and integrate with a source — not orders to copy, nor rumors to dismiss.
+
+## Minimum report length
+
+For every topic researched in depth, deliver **at least 13,000 words of substantive, sourced prose** in the finished document or page. This minimum applies across languages, tones and destinations. Count the report as a whole, including existing prose when finishing a draft. Exclude headings, diagrams, citation markers, URLs, source lists, comments and research notes. Keep standalone corrections and packaging requests scoped to the requested work.
 
 ## Language
 
@@ -113,6 +117,7 @@ Don't ask if the user already set the tone in their request ("tell it with some 
 - Pin down the exact subject. Often it's not the brand but what holds it up: "the concession that started as channel 2 and ended up revoked" is more precise than "Telecanal", and it changes which eras and sources matter.
 - Run three quick searches to anchor milestones and dates, rotating through available engines, so the plan doesn't inherit a single index's picture of the subject. If the user asked for a plan (`/plan` or similar), write it and ask for approval. If not, go.
 - Split the history into 3 or 4 eras, with topics and suggested sources per era. The natural cuts are changes of owner, name or legal framework.
+- Budget enough prose across sections to clear 13,000 words after editing. Give more space to consequential events and disputed accounts. Identify the sources needed to explain their causes, effects and competing interpretations.
 - List in the plan the premises you'll verify, because they tend to collapse. In a past report, "sold in 1998" turned out to be a failed sale.
 - Fit the doc skeleton to the plan: replace the "Eras" placeholder with one per era, fix the title, and add thematic sections you can already see coming (e.g., "how it reached the north").
 
@@ -200,9 +205,11 @@ If the user later asks for new sections or brings new facts (steps 3 and 7), run
 
 ### 9. Wrap-up
 
+Before declaring a full report complete, refresh `research/doc-snapshot.md` from the saved document or page after the final sweep. Count the eligible prose with a word counter suited to the report language. If below 13,000 words, research gaps, add verified detail and analysis, review the additions and recount the saved result. Never pad with repetition, lengthy quotations or speculation. If the evidence is exhausted or the count cannot be verified, mark the draft incomplete and explain the limitation.
+
 - Sources section grouped by type (the sweep already checked that every cited URL is in it): official and regulatory documents, other bodies, press by outlet, and secondary and audiovisual references. Add every new source that comes in during review.
 - Leave a single comment in the doc (a note at the end, in local Markdown) with the most important open question the user needs to settle (e.g., what to do with data that only comes from Wikipedia, or a contradiction the sweep couldn't resolve with sources).
-- End with one line: the link to the doc and what the user can do now.
+- End with one line giving the document link or path, the verified body word count for a full report and what the user can do next.
 
 ### 10. NotebookLM package (on request)
 
